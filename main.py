@@ -47,6 +47,7 @@ async def evaluate_ticker_endpoint(ticker: str):
         "history": data["history"],
         "annual_returns": data.get("annual_returns", []),
         "insider_activity": data.get("insider_activity", {}),
+        "sec_filings": data.get("sec_filings", {}),
         "earnings_data": data.get("earnings_data", {}),
         "market_sentiment": data.get("market_sentiment", {}),
         "analyst_targets": data.get("analyst_targets", {}),

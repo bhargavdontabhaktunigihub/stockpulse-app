@@ -199,7 +199,11 @@
     html:not(.dark) .bg-slate-900\/70,
     html:not(.dark) .bg-slate-900\/60,
     html:not(.dark) .bg-slate-900\/95,
+    html:not(.dark) .bg-slate-950,
+    html:not(.dark) .bg-slate-950\/90,
+    html:not(.dark) .bg-slate-950\/70,
     html:not(.dark) .bg-slate-950\/50,
+    html:not(.dark) .bg-slate-950\/40,
     html:not(.dark) .bg-slate-800\/80,
     html:not(.dark) .bg-slate-800 {
       background-color: #f1f5f9 !important;
@@ -235,16 +239,24 @@
       color: #94a3b8 !important;
     }
 
-    html:not(.dark) .text-emerald-400 {
+    html:not(.dark) .text-emerald-400,
+    html:not(.dark) .text-emerald-300 {
       color: #059669 !important;
     }
-    html:not(.dark) .text-cyan-400 {
+    html:not(.dark) .text-cyan-400,
+    html:not(.dark) .text-cyan-300 {
       color: #0284c7 !important;
     }
-    html:not(.dark) .text-rose-400 {
+    html:not(.dark) .text-blue-400,
+    html:not(.dark) .text-blue-300 {
+      color: #2563eb !important;
+    }
+    html:not(.dark) .text-rose-400,
+    html:not(.dark) .text-rose-300 {
       color: #e11d48 !important;
     }
-    html:not(.dark) .text-amber-400 {
+    html:not(.dark) .text-amber-400,
+    html:not(.dark) .text-amber-300 {
       color: #d97706 !important;
     }
     html:not(.dark) .text-indigo-400 {
@@ -1833,7 +1845,7 @@
         </div>
       </div>
 
-      <!-- SEC EDGAR Legal Intelligence & Insider Center (Form 4 & 10-Q) -->
+      <!-- SEC EDGAR Legal Intelligence & Insider Center (Form 4, 10-K, 10-Q & 8-K) -->
       <div id="insiderCard" class="glass-card glass-card-hover rounded-3xl p-6 sm:p-8 space-y-6">
         
         <!-- Header -->
@@ -1849,7 +1861,7 @@
                   <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/30 font-bold">SEC.GOV DIRECT</span>
                 </div>
                 <p class="text-xs text-slate-400 mt-1">
-                  Legally audited public disclosures under Section 16(a) · Target: <b id="secTickerTarget" class="text-white font-mono">NVDA</b>
+                  Official 10-K / 10-Q / 8-K filings & Section 16(a) insider trades · Target: <b id="secTickerTarget" class="text-white font-mono">NVDA</b> <span id="secCikHeaderTag" class="font-mono text-blue-300"></span>
                 </p>
               </div>
             </div>
@@ -1866,70 +1878,148 @@
           </div>
         </div>
 
-        <!-- Peter Lynch Golden Quote Box -->
-        <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-slate-900/60 to-slate-900/40 border border-emerald-500/20 flex items-start gap-3">
-          <i data-lucide="quote" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
-          <p class="text-xs text-slate-300 italic leading-relaxed">
-            <b class="text-white not-italic">Peter Lynch Principle:</b> "Insiders might sell their shares for any number of reasons (taxes, buying a home, diversification), but they only <b class="text-emerald-400 not-italic">BUY</b> with their own money for one reason: they believe the stock price will go up."
-          </p>
+        <!-- Official SEC Entity Profile & Direct 10-K / 10-Q Shortcuts -->
+        <div id="secEntityStrip" class="hidden p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div id="secEntityMeta" class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-300">
+            <!-- Populated dynamically via JS -->
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a id="secLatest10kBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-500/30 text-xs font-mono font-bold transition inline-flex items-center gap-1.5">
+              <span>📘 Latest 10-K</span>
+              <span id="secLatest10kDate" class="text-[10px] opacity-80"></span>
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+            <a id="secLatest10qBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-mono font-bold transition inline-flex items-center gap-1.5">
+              <span>📗 Latest 10-Q</span>
+              <span id="secLatest10qDate" class="text-[10px] opacity-80"></span>
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+          </div>
         </div>
 
-        <!-- Interactive Filter Controls (NEW!) -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs font-mono text-slate-400 font-bold uppercase tracking-wider">Filter Filings:</span>
-            <div class="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono font-bold">
-              <button onclick="filterInsiderTransactions('all')" id="fltInsider-all" class="px-3 py-1 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/30 transition">
-                All Filings
-              </button>
-              <button onclick="filterInsiderTransactions('buy')" id="fltInsider-buy" class="px-3 py-1 rounded-lg text-emerald-400 hover:text-white transition flex items-center gap-1">
-                <span>🟢 Pure Buys (Code P)</span>
-              </button>
-              <button onclick="filterInsiderTransactions('sell')" id="fltInsider-sell" class="px-3 py-1 rounded-lg text-rose-400 hover:text-white transition flex items-center gap-1">
-                <span>🔴 Sales (Code S)</span>
-              </button>
+        <!-- 2-Tab Intelligence Workspace Switcher -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="inline-flex p-1 rounded-2xl bg-slate-950 border border-slate-800 text-xs font-mono font-bold w-full sm:w-auto">
+            <button onclick="switchSecTab('filings')" id="secTabBtn-filings" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-blue-500/20 text-blue-300 border border-blue-500/30 transition flex items-center justify-center gap-2">
+              <span>🏛️ 10-K / 10-Q / 8-K Filings</span>
+              <span id="secFilingsTabCount" class="px-1.5 py-0.5 rounded-md bg-slate-900/80 text-[10px] text-blue-300">0</span>
+            </button>
+            <button onclick="switchSecTab('insider')" id="secTabBtn-insider" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-slate-400 hover:text-white transition flex items-center justify-center gap-2">
+              <span>👔 Insider Trades (Form 4)</span>
+              <span id="secInsiderTabCount" class="px-1.5 py-0.5 rounded-md bg-slate-900/80 text-[10px] text-slate-300">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PANEL 1: Live Official SEC EDGAR Corporate Filings (10-K / 10-Q / 8-K) -->
+        <div id="secPanel-filings" class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-mono text-slate-400 font-bold uppercase tracking-wider">Form Type:</span>
+              <div class="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono font-bold flex-wrap gap-1">
+                <button onclick="filterSecFilings('all')" id="fltSec-all" class="px-3 py-1 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/30 transition">
+                  All Reports
+                </button>
+                <button onclick="filterSecFilings('10-K')" id="fltSec-10-K" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">
+                  📘 10-K Annual
+                </button>
+                <button onclick="filterSecFilings('10-Q')" id="fltSec-10-Q" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">
+                  📗 10-Q Quarterly
+                </button>
+                <button onclick="filterSecFilings('8-K')" id="fltSec-8-K" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">
+                  🚨 8-K Material Events
+                </button>
+              </div>
+            </div>
+            <div id="secFilingsCountDisplay" class="text-[11px] font-mono text-slate-400">
+              <!-- Populated via JS -->
             </div>
           </div>
 
-          <div class="text-[11px] font-mono text-slate-400" id="insiderCountDisplay">
-            <!-- Populated via JS -->
-          </div>
-        </div>
-
-        <!-- Insider Summary Stats & Table -->
-        <div class="space-y-3">
-          <div id="insiderSummaryText" class="text-xs text-slate-300 font-medium">
-            <!-- Dynamic summary text -->
-          </div>
-          
           <div class="overflow-x-auto rounded-2xl border border-slate-800">
             <table class="w-full text-left text-xs font-mono">
               <thead class="bg-slate-950/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
                 <tr>
                   <th class="py-3 px-4">Filing Date</th>
-                  <th class="py-3 px-4">Reporting Insider</th>
-                  <th class="py-3 px-4">Official SEC Code</th>
-                  <th class="py-3 px-4 text-right">Shares</th>
-                  <th class="py-3 px-4 text-right">Total Value</th>
-                  <th class="py-3 px-4 text-center">Government Archive</th>
+                  <th class="py-3 px-4">SEC Form</th>
+                  <th class="py-3 px-4">Disclosed Event / Scope</th>
+                  <th class="py-3 px-4 text-center">Official Document</th>
                 </tr>
               </thead>
-              <tbody id="insiderTableBody" class="divide-y divide-slate-800/70 bg-slate-950/40">
+              <tbody id="secFilingsTableBody" class="divide-y divide-slate-800/70 bg-slate-950/40">
                 <!-- Dynamically populated rows -->
               </tbody>
             </table>
           </div>
         </div>
 
+        <!-- PANEL 2: Executive & Insider Trading (Form 4) -->
+        <div id="secPanel-insider" class="hidden space-y-5">
+          <!-- Peter Lynch Golden Quote Box -->
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-slate-900/60 to-slate-900/40 border border-emerald-500/20 flex items-start gap-3">
+            <i data-lucide="quote" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+            <p class="text-xs text-slate-300 italic leading-relaxed">
+              <b class="text-white not-italic">Peter Lynch Principle:</b> "Insiders might sell their shares for any number of reasons (taxes, buying a home, diversification), but they only <b class="text-emerald-400 not-italic">BUY</b> with their own money for one reason: they believe the stock price will go up."
+            </p>
+          </div>
+
+          <!-- Interactive Filter Controls -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-mono text-slate-400 font-bold uppercase tracking-wider">Filter Filings:</span>
+              <div class="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono font-bold">
+                <button onclick="filterInsiderTransactions('all')" id="fltInsider-all" class="px-3 py-1 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/30 transition">
+                  All Filings
+                </button>
+                <button onclick="filterInsiderTransactions('buy')" id="fltInsider-buy" class="px-3 py-1 rounded-lg text-emerald-400 hover:text-white transition flex items-center gap-1">
+                  <span>🟢 Pure Buys (Code P)</span>
+                </button>
+                <button onclick="filterInsiderTransactions('sell')" id="fltInsider-sell" class="px-3 py-1 rounded-lg text-rose-400 hover:text-white transition flex items-center gap-1">
+                  <span>🔴 Sales (Code S)</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="text-[11px] font-mono text-slate-400" id="insiderCountDisplay">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Insider Summary Stats & Table -->
+          <div class="space-y-3">
+            <div id="insiderSummaryText" class="text-xs text-slate-300 font-medium">
+              <!-- Dynamic summary text -->
+            </div>
+            
+            <div class="overflow-x-auto rounded-2xl border border-slate-800">
+              <table class="w-full text-left text-xs font-mono">
+                <thead class="bg-slate-950/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                  <tr>
+                    <th class="py-3 px-4">Filing Date</th>
+                    <th class="py-3 px-4">Reporting Insider</th>
+                    <th class="py-3 px-4">Official SEC Code</th>
+                    <th class="py-3 px-4 text-right">Shares</th>
+                    <th class="py-3 px-4 text-right">Total Value</th>
+                    <th class="py-3 px-4 text-center">Government Archive</th>
+                  </tr>
+                </thead>
+                <tbody id="insiderTableBody" class="divide-y divide-slate-800/70 bg-slate-950/40">
+                  <!-- Dynamically populated rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
         <!-- Legal Guarantee Footnote & SEC EDGAR Search Link -->
         <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] font-mono text-slate-400">
           <div class="flex items-center gap-2">
-            <span>⚖️ Section 16(a) Securities Exchange Act of 1934</span>
+            <span>⚖️ Section 16(a) & Regulation S-K Official SEC EDGAR Feed</span>
             <span class="text-slate-600 hidden sm:inline">|</span>
-            <span class="text-slate-300 hidden sm:inline">Audited GAAP 10-Q Verification</span>
+            <span class="text-slate-300 hidden sm:inline">Direct data.sec.gov Verification</span>
           </div>
-          <a id="secOfficialArchiveLink" href="https://www.sec.gov/edgar/browse/?CIK=NVDA" target="_blank" class="text-blue-400 hover:text-blue-300 transition flex items-center gap-1 font-bold">
-            <span>Browse Official SEC.gov EDGAR Archive</span>
+          <a id="secOfficialArchiveLink" href="https://www.sec.gov/edgar/browse/?CIK=NVDA" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:text-blue-300 transition flex items-center gap-1 font-bold">
+            <span>Browse Full SEC.gov EDGAR Archive</span>
             <i data-lucide="external-link" class="w-3 h-3"></i>
           </a>
         </div>
@@ -2789,6 +2879,7 @@
       renderCompetitors(data.competitors, evalData.ticker, m);
       initExecutionCenter(m, evalData);
       renderDividendScorecard(data.dividend_data, evalData.ticker);
+      renderSecFilings(data.sec_filings, evalData.ticker);
       renderInsiderTrading(data.insider_activity, evalData.ticker);
       renderMarketSentiment(data.market_sentiment);
       renderEarningsTrackRecord(data.earnings_data, evalData.ticker);
@@ -2878,6 +2969,184 @@
       document.getElementById('fg1Year').innerText = sentiment.previous_1_year !== undefined ? sentiment.previous_1_year : "—";
     }
 
+    let currentSecTab = 'filings';
+    let currentSecFormFilter = 'all';
+    window.cachedSecData = null;
+    window.cachedSecTicker = 'NVDA';
+
+    function switchSecTab(tab) {
+      currentSecTab = tab;
+      ['filings', 'insider'].forEach(t => {
+        const btn = document.getElementById('secTabBtn-' + t);
+        const panel = document.getElementById('secPanel-' + t);
+        if (btn) {
+          if (t === tab) {
+            btn.className = "flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-blue-500/20 text-blue-300 border border-blue-500/30 transition flex items-center justify-center gap-2";
+          } else {
+            btn.className = "flex-1 sm:flex-initial px-4 py-2 rounded-xl text-slate-400 hover:text-white transition flex items-center justify-center gap-2";
+          }
+        }
+        if (panel) {
+          if (t === tab) panel.classList.remove('hidden');
+          else panel.classList.add('hidden');
+        }
+      });
+    }
+
+    function filterSecFilings(formType) {
+      currentSecFormFilter = formType;
+      ['all', '10-K', '10-Q', '8-K'].forEach(f => {
+        const btn = document.getElementById('fltSec-' + f);
+        if (btn) {
+          if (f === formType) {
+            btn.className = "px-3 py-1 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/30 transition";
+          } else {
+            btn.className = "px-3 py-1 rounded-lg text-slate-400 hover:text-white transition";
+          }
+        }
+      });
+      if (window.cachedSecData) {
+        populateSecFilingsTable(window.cachedSecData, window.cachedSecTicker);
+      }
+    }
+
+    function populateSecFilingsTable(secData, ticker) {
+      const tableBody = document.getElementById('secFilingsTableBody');
+      const countDisplay = document.getElementById('secFilingsCountDisplay');
+      if (!tableBody) return;
+
+      if (!secData || !secData.available || !secData.filings || secData.filings.length === 0) {
+        if (countDisplay) countDisplay.innerText = "0 official reports";
+        const msg = (secData && secData.message) ? secData.message : `No recent 10-K, 10-Q, or 8-K corporate filings retrieved for ${ticker}.`;
+        tableBody.innerHTML = `<tr><td colspan="4" class="py-6 px-4 text-center text-slate-400 font-sans">${msg}</td></tr>`;
+        return;
+      }
+
+      const allFilings = secData.filings || [];
+      const filtered = allFilings.filter(item => {
+        if (currentSecFormFilter === 'all') return true;
+        return (item.form || '').startsWith(currentSecFormFilter);
+      });
+
+      if (countDisplay) {
+        countDisplay.innerHTML = `Showing <span class="text-white font-bold">${filtered.length} of ${allFilings.length}</span> official SEC filings`;
+      }
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="4" class="py-6 px-4 text-center text-slate-500 font-sans">No ${currentSecFormFilter} filings found in the latest ${allFilings.length} reports for ${ticker}.</td></tr>`;
+        return;
+      }
+
+      tableBody.innerHTML = filtered.map(f => {
+        const formStr = f.form || 'FILING';
+        let formBadge = `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">${formStr}</span>`;
+        if (formStr.startsWith('10-K')) {
+          formBadge = `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-blue-500/20 text-blue-300 border border-blue-500/30">${formStr}</span>`;
+        } else if (formStr.startsWith('10-Q')) {
+          formBadge = `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">${formStr}</span>`;
+        }
+
+        const itemTags = (f.items || []).filter(c => c !== '9.01').slice(0, 3).map(code =>
+          `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 text-[10px]">Item ${code}</span>`
+        ).join(' ');
+
+        const periodNote = f.report_date ? `<span class="text-[10px] text-slate-500 block">Period: ${f.report_date}</span>` : '';
+
+        return `
+          <tr class="hover:bg-slate-900/60 transition-colors">
+            <td class="py-3 px-4 text-slate-300 font-bold whitespace-nowrap">
+              ${f.filing_date || '—'}
+              ${periodNote}
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">${formBadge}</td>
+            <td class="py-3 px-4">
+              <div class="text-white font-sans font-semibold text-xs">${f.summary || f.category}</div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                <span class="text-[10px] text-slate-400 font-sans">${f.category}</span>
+                ${itemTags}
+              </div>
+            </td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <a href="${f.url}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-400 hover:text-blue-300 text-[10px] border border-slate-700 transition inline-flex items-center gap-1 font-bold" title="Open official SEC filing ${formStr} (${f.accession_number})">
+                <span>Read ${formStr}</span>
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+              </a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function renderSecFilings(secData, ticker) {
+      window.cachedSecData = secData || null;
+      window.cachedSecTicker = ticker;
+      currentSecFormFilter = 'all';
+
+      // Reset filter pills UI without double-render
+      ['all', '10-K', '10-Q', '8-K'].forEach(f => {
+        const btn = document.getElementById('fltSec-' + f);
+        if (btn) {
+          btn.className = (f === 'all')
+            ? "px-3 py-1 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/30 transition"
+            : "px-3 py-1 rounded-lg text-slate-400 hover:text-white transition";
+        }
+      });
+
+      const cikHeader = document.getElementById('secCikHeaderTag');
+      const entityStrip = document.getElementById('secEntityStrip');
+      const entityMeta = document.getElementById('secEntityMeta');
+      const btn10k = document.getElementById('secLatest10kBtn');
+      const date10k = document.getElementById('secLatest10kDate');
+      const btn10q = document.getElementById('secLatest10qBtn');
+      const date10q = document.getElementById('secLatest10qDate');
+      const tabCount = document.getElementById('secFilingsTabCount');
+      const archiveLink = document.getElementById('secOfficialArchiveLink');
+
+      const filingsCount = (secData && secData.filings) ? secData.filings.length : 0;
+      if (tabCount) tabCount.innerText = filingsCount;
+
+      if (secData && secData.available && secData.cik) {
+        if (cikHeader) cikHeader.innerText = `· CIK ${secData.cik}`;
+        if (archiveLink && secData.browse_url) archiveLink.href = secData.browse_url;
+
+        if (entityStrip && entityMeta) {
+          entityStrip.classList.remove('hidden');
+          const chips = [
+            `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-blue-300 font-bold">CIK ${secData.cik}</span>`,
+            secData.sic_description ? `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">SIC: ${secData.sic_description}</span>` : '',
+            secData.state_of_inc ? `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400">Inc: ${secData.state_of_inc}</span>` : '',
+            secData.fiscal_year_end ? `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400">FY End: ${secData.fiscal_year_end}</span>` : ''
+          ].filter(Boolean).join('');
+          entityMeta.innerHTML = chips;
+        }
+
+        if (btn10k && secData.latest_10k) {
+          btn10k.href = secData.latest_10k.url;
+          if (date10k) date10k.innerText = `(${secData.latest_10k.filing_date})`;
+          btn10k.classList.remove('hidden');
+        } else if (btn10k) {
+          btn10k.classList.add('hidden');
+        }
+
+        if (btn10q && secData.latest_10q) {
+          btn10q.href = secData.latest_10q.url;
+          if (date10q) date10q.innerText = `(${secData.latest_10q.filing_date})`;
+          btn10q.classList.remove('hidden');
+        } else if (btn10q) {
+          btn10q.classList.add('hidden');
+        }
+      } else {
+        if (cikHeader) cikHeader.innerText = '';
+        if (entityStrip) entityStrip.classList.add('hidden');
+        if (btn10k) btn10k.classList.add('hidden');
+        if (btn10q) btn10q.classList.add('hidden');
+      }
+
+      populateSecFilingsTable(secData, ticker);
+    }
+
     let currentInsiderFilter = 'all';
     window.cachedInsiderData = null;
     window.cachedInsiderTicker = 'NVDA';
@@ -2931,7 +3200,9 @@
         const formattedVal = tx.value > 0 ? formatNumber(tx.value) : "—";
         const formattedShares = tx.shares > 0 ? tx.shares.toLocaleString() : "—";
         const isBuy = tx.type === 'BUY';
-        const secUrl = `https://www.sec.gov/edgar/browse/?CIK=${encodeURIComponent(ticker)}`;
+        const secUrl = (window.cachedSecData && window.cachedSecData.browse_url)
+          ? window.cachedSecData.browse_url
+          : `https://www.sec.gov/edgar/browse/?CIK=${encodeURIComponent(ticker)}`;
 
         return `
           <tr class="hover:bg-slate-900/60 transition-colors">
@@ -2959,15 +3230,31 @@
     function renderInsiderTrading(insiderData, ticker) {
       window.cachedInsiderData = insiderData;
       window.cachedInsiderTicker = ticker;
+      currentInsiderFilter = 'all';
+
+      ['all', 'buy', 'sell'].forEach(t => {
+        const btn = document.getElementById('fltInsider-' + t);
+        if (btn) {
+          btn.className = (t === 'all')
+            ? "px-3 py-1 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/30 transition"
+            : "px-3 py-1 rounded-lg text-slate-400 hover:text-white transition";
+        }
+      });
 
       const badge = document.getElementById('insiderSentimentBadge');
       const summaryText = document.getElementById('insiderSummaryText');
       const tableBody = document.getElementById('insiderTableBody');
       const secTickerTarget = document.getElementById('secTickerTarget');
       const secArchiveLink = document.getElementById('secOfficialArchiveLink');
+      const insiderTabCount = document.getElementById('secInsiderTabCount');
+
+      const txCount = (insiderData && insiderData.transactions) ? insiderData.transactions.length : 0;
+      if (insiderTabCount) insiderTabCount.innerText = txCount;
 
       if (secTickerTarget) secTickerTarget.innerText = ticker;
-      if (secArchiveLink) secArchiveLink.href = `https://www.sec.gov/edgar/browse/?CIK=${encodeURIComponent(ticker)}`;
+      if (secArchiveLink && !(window.cachedSecData && window.cachedSecData.browse_url)) {
+        secArchiveLink.href = `https://www.sec.gov/edgar/browse/?CIK=${encodeURIComponent(ticker)}`;
+      }
 
       if (!insiderData || !insiderData.transactions || insiderData.transactions.length === 0) {
         if (badge) badge.innerHTML = `<span class="px-3 py-1 rounded-full text-xs font-bold font-mono bg-slate-800 text-slate-400 border border-slate-700">NO RECENT FILINGS</span>`;

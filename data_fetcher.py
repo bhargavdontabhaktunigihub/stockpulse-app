@@ -277,6 +277,235 @@ def parse_insider_activity(ticker_obj, symbol: str) -> Dict[str, Any]:
             "transactions": []
         }
 
+SEC_HEADERS = {
+    "User-Agent": "StockPulseEvaluator contact@stockpulse.app",
+    "Accept-Encoding": "gzip, deflate"
+}
+_SEC_CIK_CACHE: Dict[str, Any] = {"timestamp": 0.0, "map": {}}
+_SEC_CIK_TTL_SECONDS = 86400  # 24 hours
+
+SEC_8K_ITEM_LABELS: Dict[str, str] = {
+    "1.01": "Material Agreement",
+    "1.02": "Agreement Terminated",
+    "1.03": "Bankruptcy / Receivership",
+    "1.05": "Cybersecurity Incident",
+    "2.01": "Acquisition / Asset Sale",
+    "2.02": "Earnings & Financial Results",
+    "2.03": "Debt / Financial Obligation",
+    "2.04": "Triggering Event (Debt/Obligation)",
+    "2.05": "Restructuring / Exit Costs",
+    "2.06": "Material Asset Impairment",
+    "3.01": "Delisting / Exchange Notice",
+    "3.02": "Unregistered Equity Sale",
+    "4.01": "Auditor Change",
+    "4.02": "Financial Restatement Alert",
+    "5.01": "Control / Ownership Change",
+    "5.02": "CEO / Officer / Board Change",
+    "5.03": "Bylaw / Charter Amendment",
+    "5.07": "Shareholder Vote Results",
+    "7.01": "Reg FD Investor Disclosure",
+    "8.01": "Other Material Event",
+    "9.01": "Financial Exhibits"
+}
+
+def _get_sec_cik_map() -> Dict[str, str]:
+    """Fetches and caches SEC's official ticker-to-CIK lookup table for 24h."""
+    global _SEC_CIK_CACHE
+    now = time.time()
+    if _SEC_CIK_CACHE["map"] and (now - _SEC_CIK_CACHE["timestamp"] < _SEC_CIK_TTL_SECONDS):
+        return _SEC_CIK_CACHE["map"]
+
+    try:
+        resp = requests.get("https://www.sec.gov/files/company_tickers.json", headers=SEC_HEADERS, timeout=4)
+        if resp.status_code == 200:
+            raw = resp.json()
+            cik_map: Dict[str, str] = {}
+            for entry in raw.values():
+                tkr = str(entry.get("ticker", "")).strip().upper()
+                cik_num = entry.get("cik_str")
+                if tkr and cik_num is not None:
+                    cik_map[tkr] = str(cik_num).zfill(10)
+            if cik_map:
+                _SEC_CIK_CACHE = {"timestamp": now, "map": cik_map}
+                return cik_map
+    except Exception as e:
+        print(f"Error fetching SEC CIK table: {e}")
+
+    return _SEC_CIK_CACHE["map"]
+
+def _format_sec_fiscal_end(fye: str) -> str:
+    """Converts SEC 'MMDD' fiscalYearEnd string (e.g. '0131') to 'Jan 31'."""
+    if not fye or len(fye) != 4 or not fye.isdigit():
+        return ""
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    mm = int(fye[:2])
+    dd = int(fye[2:])
+    if 1 <= mm <= 12 and 1 <= dd <= 31:
+        return f"{months[mm - 1]} {dd}"
+    return ""
+
+def _describe_sec_filing(form: str, items_raw: Any) -> Dict[str, Any]:
+    """Maps SEC form types and 8-K item codes into plain-English investor descriptions."""
+    base_form = form.replace("/A", "")
+    is_amended = form.endswith("/A")
+    suffix = " (Amendment)" if is_amended else ""
+
+    if base_form == "10-K":
+        return {
+            "category": "Annual Report",
+            "summary": f"Full-year audited financials, debt obligations & legal risk factors{suffix}",
+            "items": []
+        }
+    if base_form == "10-Q":
+        return {
+            "category": "Quarterly Report",
+            "summary": f"Quarterly financial performance, cash flow & legal updates{suffix}",
+            "items": []
+        }
+
+    if isinstance(items_raw, list):
+        item_codes = [str(x).strip() for x in items_raw if str(x).strip()]
+    else:
+        item_codes = [x.strip() for x in str(items_raw or "").split(",") if x.strip()]
+
+    labels = [SEC_8K_ITEM_LABELS[c] for c in item_codes if c in SEC_8K_ITEM_LABELS]
+    # De-emphasize 9.01 ("Financial Exhibits") if more specific material items exist
+    specific = [SEC_8K_ITEM_LABELS[c] for c in item_codes if c != "9.01" and c in SEC_8K_ITEM_LABELS]
+    display_labels = specific if specific else labels
+
+    summary = ", ".join(display_labels[:3]) if display_labels else "Current material corporate event disclosure"
+    return {
+        "category": "Material Event",
+        "summary": f"{summary}{suffix}",
+        "items": item_codes
+    }
+
+def fetch_sec_filings(symbol: str, is_etf: bool = False) -> Dict[str, Any]:
+    """
+    Fetches official 10-K, 10-Q, and 8-K corporate filings from the free U.S. SEC EDGAR JSON API.
+    """
+    clean_sym = symbol.strip().upper()
+    default_browse = f"https://www.sec.gov/edgar/browse/?CIK={clean_sym}"
+
+    if is_etf:
+        return {
+            "available": False,
+            "is_etf": True,
+            "cik": None,
+            "browse_url": default_browse,
+            "filings": [],
+            "latest_10k": None,
+            "latest_10q": None,
+            "message": f"{clean_sym} is an ETF/Index fund. ETF trusts file holdings under N-CSR / N-PORT rather than corporate 10-K/10-Q reports."
+        }
+
+    try:
+        cik_map = _get_sec_cik_map()
+        cik10 = (
+            cik_map.get(clean_sym)
+            or cik_map.get(clean_sym.replace(".", "-"))
+            or cik_map.get(clean_sym.replace("-", "."))
+        )
+        if not cik10:
+            return {
+                "available": False,
+                "is_etf": False,
+                "cik": None,
+                "browse_url": default_browse,
+                "filings": [],
+                "latest_10k": None,
+                "latest_10q": None,
+                "message": f"No U.S. SEC EDGAR CIK mapping found for {clean_sym} (may be a foreign ADR filing 20-F/6-K)."
+            }
+
+        sub_url = f"https://data.sec.gov/submissions/CIK{cik10}.json"
+        resp = requests.get(sub_url, headers=SEC_HEADERS, timeout=5)
+        if resp.status_code != 200:
+            raise RuntimeError(f"SEC API returned HTTP {resp.status_code}")
+
+        sub = resp.json()
+        recent = sub.get("filings", {}).get("recent", {})
+        forms = recent.get("form", [])
+        dates = recent.get("filingDate", [])
+        report_dates = recent.get("reportDate", [])
+        accs = recent.get("accessionNumber", [])
+        docs = recent.get("primaryDocument", [])
+        items_list = recent.get("items", [])
+
+        target_forms = {"10-K", "10-K/A", "10-Q", "10-Q/A", "8-K", "8-K/A"}
+        filings: List[Dict[str, Any]] = []
+        latest_10k = None
+        latest_10q = None
+        cik_int = int(cik10)
+
+        for idx, form in enumerate(forms):
+            if form not in target_forms:
+                continue
+            acc_no = accs[idx] if idx < len(accs) else ""
+            acc_nodash = acc_no.replace("-", "")
+            doc_name = docs[idx] if idx < len(docs) else ""
+            # Handle rare XSLT prefix paths if present
+            if "/" in doc_name:
+                doc_name = doc_name.split("/")[-1]
+            doc_url = (
+                f"https://www.sec.gov/Archives/edgar/data/{cik_int}/{acc_nodash}/{doc_name}"
+                if doc_name and acc_nodash
+                else f"https://www.sec.gov/Archives/edgar/data/{cik_int}/{acc_nodash}/{acc_no}-index.htm"
+            )
+            filing_date = dates[idx] if idx < len(dates) else ""
+            report_date = report_dates[idx] if idx < len(report_dates) else ""
+            items_raw = items_list[idx] if idx < len(items_list) else ""
+            meta = _describe_sec_filing(form, items_raw)
+
+            filing_obj = {
+                "form": form,
+                "category": meta["category"],
+                "summary": meta["summary"],
+                "items": meta["items"],
+                "filing_date": filing_date,
+                "report_date": report_date,
+                "accession_number": acc_no,
+                "url": doc_url
+            }
+
+            if form in ("10-K", "10-K/A") and latest_10k is None:
+                latest_10k = filing_obj
+            if form in ("10-Q", "10-Q/A") and latest_10q is None:
+                latest_10q = filing_obj
+
+            if len(filings) < 12:
+                filings.append(filing_obj)
+            elif latest_10k is not None and latest_10q is not None:
+                break
+
+        return {
+            "available": True,
+            "is_etf": False,
+            "cik": cik10,
+            "entity_name": sub.get("name", clean_sym),
+            "sic_description": sub.get("sicDescription", ""),
+            "state_of_inc": sub.get("stateOfIncorporation", ""),
+            "fiscal_year_end": _format_sec_fiscal_end(str(sub.get("fiscalYearEnd", ""))),
+            "filer_category": sub.get("category", ""),
+            "browse_url": f"https://www.sec.gov/edgar/browse/?CIK={cik10}",
+            "latest_10k": latest_10k,
+            "latest_10q": latest_10q,
+            "filings": filings,
+            "message": ""
+        }
+    except Exception as e:
+        print(f"Error fetching SEC filings for {clean_sym}: {e}")
+        return {
+            "available": False,
+            "is_etf": False,
+            "cik": None,
+            "browse_url": default_browse,
+            "filings": [],
+            "latest_10k": None,
+            "latest_10q": None,
+            "message": "Official SEC EDGAR feed temporarily unreachable. Use direct sec.gov archive link below."
+        }
+
 def parse_earnings_data(t: Any, symbol: str, is_etf: bool = False) -> Dict[str, Any]:
     """
     Parses upcoming earnings date, days-until countdown, EPS/revenue estimates,
@@ -2640,14 +2869,24 @@ def get_stock_data(ticker_symbol: str) -> Dict[str, Any]:
         is_etf=metrics.get("is_etf", False)
     )
 
-    news_feed = fetch_stock_news(symbol, metrics.get("name", symbol))
-    competitors_data = get_competitors(symbol, info if ('info' in locals() and isinstance(info, dict)) else {}, metrics, is_etf=metrics.get("is_etf", False))
+    is_etf_flag = metrics.get("is_etf", False)
+    info_dict = info if ('info' in locals() and isinstance(info, dict)) else {}
+
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        fut_news = executor.submit(fetch_stock_news, symbol, metrics.get("name", symbol))
+        fut_comp = executor.submit(get_competitors, symbol, info_dict, metrics, is_etf_flag)
+        fut_sec = executor.submit(fetch_sec_filings, symbol, is_etf_flag)
+
+        news_feed = fut_news.result()
+        competitors_data = fut_comp.result()
+        sec_filings = fut_sec.result()
 
     result = {
         "metrics": metrics,
         "history": history_points,
         "annual_returns": annual_returns,
         "insider_activity": insider_data,
+        "sec_filings": sec_filings,
         "earnings_data": earnings_data,
         "market_sentiment": sentiment,
         "analyst_targets": analyst_targets,
