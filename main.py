@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import os
 import requests
 
-from data_fetcher import get_stock_data, get_fear_and_greed_index, get_head_to_head_battle, get_competitors
+from data_fetcher import get_stock_data, get_fear_and_greed_index, get_head_to_head_battle, get_competitors, get_dividend_basket
 from engine import evaluate_stock
 
 app = FastAPI(title="Stock Pulse Evaluator API", version="1.0.0")
@@ -118,6 +118,13 @@ async def market_sentiment_endpoint():
     Returns live CNN Fear & Greed index and historical sentiment levels.
     """
     return get_fear_and_greed_index()
+
+@app.get("/api/dividend-basket")
+async def dividend_basket_endpoint():
+    """
+    Returns live prices, annual dividends, yields, and payout months for KO, SCHD, NKE, F, PFE, ET.
+    """
+    return get_dividend_basket()
 
 @app.get("/api/presets")
 async def get_presets():

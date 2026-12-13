@@ -264,7 +264,8 @@
     }
 
     html:not(.dark) input[type="text"],
-    html:not(.dark) input[type="number"] {
+    html:not(.dark) input[type="number"],
+    html:not(.dark) select {
       background-color: #ffffff !important;
       border-color: #cbd5e1 !important;
       color: #0f172a !important;
@@ -471,6 +472,10 @@
           <a href="#dcaSimulatorCard" class="nav-jump-link px-3 py-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-all flex items-center gap-1.5 whitespace-nowrap">
             <i data-lucide="calculator" class="w-3.5 h-3.5 text-emerald-400"></i>
             <span>DCA Sim</span>
+          </a>
+          <a href="#dividendPortfolioCard" class="nav-jump-link px-3 py-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-all flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="wallet" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Div vs HYSA</span>
           </a>
         </nav>
 
@@ -2490,6 +2495,226 @@
         </div>
       </div>
 
+      <!-- 6-Ticker Dividend Income Portfolio Calculator & HYSA Comparison Lab -->
+      <div id="dividendPortfolioCard" class="glass-card glass-card-hover rounded-3xl p-6 sm:p-8 space-y-6">
+        
+        <!-- Header -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+          <div>
+            <div class="flex items-center gap-3 flex-wrap">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-xl font-bold text-white tracking-tight">6-Ticker Dividend Income & HYSA Comparison Lab</h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">TARGET: $6,000/YR</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">
+                  All-12-Month Paycheck Tracker (<b class="text-white font-mono">KO · SCHD · NKE · F · PFE · ET</b>) vs. High-Yield Savings Account (HYSA)
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="divBasketLiveBadge" class="px-3 py-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-emerald-400 font-bold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Live Quotes</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Strategy Presets & HYSA Settings Bar -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="sliders" class="w-3.5 h-3.5 text-emerald-400"></i> Auto-Fill $6,000/yr Strategy Presets ($500/mo Avg)
+              </span>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" onclick="applyDivStrategy('equal_money')" id="divPreset-equal_money" class="div-preset-btn px-3.5 py-2 rounded-xl text-left border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 transition">
+                  <div class="text-xs font-bold font-mono">⚖️ Equal Money</div>
+                  <div id="divPresetSub-equal_money" class="text-[10px] opacity-80 font-mono">~$125k · Same $ in all 6</div>
+                </button>
+                <button type="button" onclick="applyDivStrategy('equal_income')" id="divPreset-equal_income" class="div-preset-btn px-3.5 py-2 rounded-xl text-left border border-slate-700 bg-slate-950/80 text-slate-300 hover:border-cyan-500/50 transition">
+                  <div class="text-xs font-bold font-mono">💵 Equal Income</div>
+                  <div id="divPresetSub-equal_income" class="text-[10px] opacity-80 font-mono">~$147k · $1,000/yr each</div>
+                </button>
+                <button type="button" onclick="applyDivStrategy('safety_first')" id="divPreset-safety_first" class="div-preset-btn px-3.5 py-2 rounded-xl text-left border border-slate-700 bg-slate-950/80 text-slate-300 hover:border-blue-500/50 transition">
+                  <div class="text-xs font-bold font-mono">🛡️ Safety-First Core-Satellite</div>
+                  <div id="divPresetSub-safety_first" class="text-[10px] opacity-80 font-mono">~$181k · 82% SCHD+KO Core</div>
+                </button>
+                <button type="button" onclick="applyDivStrategy('clear')" id="divPreset-clear" class="div-preset-btn px-3 py-2 rounded-xl text-xs font-bold font-mono border border-slate-700 bg-slate-950/80 text-slate-400 hover:text-white transition">
+                  🔄 Clear (0)
+                </button>
+              </div>
+            </div>
+
+            <!-- HYSA Benchmark Controls -->
+            <div class="flex flex-wrap items-center gap-3 pt-2 lg:pt-0 lg:pl-4 lg:border-l border-slate-800">
+              <div>
+                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Compare HYSA APY</label>
+                <div class="relative flex items-center">
+                  <input type="number" id="hysaApyInput" value="4.25" min="0" max="12" step="0.05"
+                    oninput="onHysaApyChange(this.value)"
+                    class="w-20 px-2.5 py-1.5 text-xs font-bold font-mono rounded-lg bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-cyan-500" />
+                  <span class="text-xs font-mono text-slate-400 ml-1">%</span>
+                </div>
+              </div>
+              <div>
+                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Your Tax Bracket</label>
+                <select id="divTaxBracketSelect" onchange="recalculateDividendPortfolio()" class="px-2.5 py-1.5 text-xs font-bold font-mono rounded-lg bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-cyan-500">
+                  <option value="0.12">12% Federal</option>
+                  <option value="0.22" selected>22% Federal</option>
+                  <option value="0.24">24% Federal</option>
+                  <option value="0.32">32% Federal</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Summary KPI Cards: Portfolio vs HYSA -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- KPI 1: Capital Invested -->
+          <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col justify-between space-y-2">
+            <span class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Portfolio Capital Used</span>
+            <div>
+              <span id="divPortTotalCapital" class="text-2xl sm:text-3xl font-black font-mono text-white">$0</span>
+              <span id="divPortCapitalNote" class="text-[11px] text-slate-400 block mt-0.5 font-mono">0 total shares across 6 tickers</span>
+            </div>
+            <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-800/60 font-mono">
+              Same cash amount tested inside HYSA
+            </div>
+          </div>
+
+          <!-- KPI 2: Annual & Monthly Dividend Income -->
+          <div class="p-4 rounded-2xl bg-slate-900/80 border border-emerald-500/30 flex flex-col justify-between space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-emerald-400 font-bold uppercase tracking-wider">Projected Cash Income</span>
+              <span id="divPortYieldBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0.00% Yield</span>
+            </div>
+            <div>
+              <span id="divPortAnnualIncome" class="text-2xl sm:text-3xl font-black font-mono text-emerald-400">$0</span>
+              <span id="divPortMonthlyAvg" class="text-xs font-bold font-mono text-slate-300 block mt-0.5">$0 / mo average</span>
+            </div>
+            <div id="divPortTargetProgress" class="text-[10px] text-slate-400 pt-1 border-t border-slate-800/60 font-mono">
+              0% of $6,000/yr goal
+            </div>
+          </div>
+
+          <!-- KPI 3: HYSA Equivalent -->
+          <div class="p-4 rounded-2xl bg-slate-900/80 border border-cyan-500/25 flex flex-col justify-between space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-cyan-400 font-bold uppercase tracking-wider">Same Cash in HYSA</span>
+              <span id="divHysaRateBadge" class="text-[10px] font-mono font-bold text-cyan-300">4.25% APY</span>
+            </div>
+            <div>
+              <span id="divHysaAnnualIncome" class="text-2xl sm:text-3xl font-black font-mono text-cyan-300">$0</span>
+              <span id="divHysaMonthlyAvg" class="text-xs font-bold font-mono text-slate-300 block mt-0.5">$0 / mo interest</span>
+            </div>
+            <div id="divSpreadBadge" class="text-[10px] pt-1 border-t border-slate-800/60 font-mono font-bold text-emerald-400">
+              Dividend vs HYSA: $0/yr
+            </div>
+          </div>
+
+          <!-- KPI 4: After-Tax Cash Advantage -->
+          <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col justify-between space-y-2">
+            <span class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Est. After-Tax Cash</span>
+            <div class="space-y-1">
+              <div class="flex items-baseline justify-between text-xs font-mono">
+                <span class="text-slate-400">Dividends (Keep):</span>
+                <b id="divAfterTaxDiv" class="text-base font-black text-emerald-400">$0</b>
+              </div>
+              <div class="flex items-baseline justify-between text-xs font-mono">
+                <span class="text-slate-400">HYSA (Keep):</span>
+                <b id="divAfterTaxHysa" class="text-sm font-bold text-cyan-300">$0</b>
+              </div>
+            </div>
+            <div id="divAfterTaxEdge" class="text-[10px] text-slate-400 pt-1 border-t border-slate-800/60 font-mono">
+              Qualified divs taxed lower than HYSA interest
+            </div>
+          </div>
+        </div>
+
+        <!-- 6-Ticker Interactive Holdings Table -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-800">
+          <table class="w-full text-left text-xs font-mono">
+            <thead class="bg-slate-950/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+              <tr>
+                <th class="py-3 px-4">Ticker & Tax Profile</th>
+                <th class="py-3 px-4 text-right">Live Price</th>
+                <th class="py-3 px-4 text-right">Div / Yield</th>
+                <th class="py-3 px-4">Quarterly Payout Schedule</th>
+                <th class="py-3 px-4 text-center">Shares Owned</th>
+                <th class="py-3 px-4 text-right">Position Value</th>
+                <th class="py-3 px-4 text-right">Annual Payout</th>
+              </tr>
+            </thead>
+            <tbody id="divBasketTableBody" class="divide-y divide-slate-800/70 bg-slate-950/40">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Prominent ET Schedule K-1 & IRA Warning Box -->
+        <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-rose-500/10 to-slate-900/60 border border-amber-500/35 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center shrink-0 mt-0.5 text-amber-400">
+            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+          </div>
+          <div class="text-xs text-slate-300 leading-relaxed space-y-1">
+            <div class="font-bold text-amber-300 flex items-center gap-2 flex-wrap">
+              <span>⚠️ Tax & Account Warning for ET (Energy Transfer LP): Schedule K-1 · Keep OUT of IRAs</span>
+            </div>
+            <p>
+              Unlike corporations (<b class="font-mono text-white">KO, NKE, F, PFE</b>) or ETFs (<b class="font-mono text-white">SCHD</b>) that send simple <b class="text-white">1099-DIV</b> forms, <b class="text-amber-300">ET is a Master Limited Partnership (MLP)</b> that issues a <b class="text-white">Schedule K-1</b> (often arriving late in March–April, delaying tax filing). <b class="text-rose-300">Do NOT hold ET inside a Traditional IRA or Roth IRA:</b> partnership income (UBTI) over $1,000/yr inside an IRA can trigger unexpected IRS taxes even in a "tax-free" account. Hold <b class="font-mono text-white">ET</b> in a standard taxable brokerage account—or skip <b class="font-mono text-white">ET</b> for 100% 1099-DIV simplicity.
+            </p>
+          </div>
+        </div>
+
+        <!-- 12-Month Projected Cash Payout Bar Chart -->
+        <div class="space-y-3 pt-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="calendar-days" class="w-4 h-4 text-emerald-400"></i>
+                12-Month Projected Dividend Cash Calendar vs. HYSA Monthly Check
+              </h4>
+              <p class="text-[11px] text-slate-400">Stacked by ticker based on actual quarterly payout months (<b class="font-mono text-slate-300">ET</b> Feb/May/Aug/Nov · <b class="font-mono text-slate-300">NKE</b> Jan/Apr/Jul/Oct · <b class="font-mono text-slate-300">KO</b> Apr/Jul/Oct/Dec · <b class="font-mono text-slate-300">SCHD/F/PFE</b> Mar/Jun/Sep/Dec)</p>
+            </div>
+            <div id="divCalendarSummary" class="text-[11px] font-mono text-slate-300 flex flex-wrap gap-2">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div class="h-72 sm:h-80 w-full p-3 rounded-2xl bg-slate-950/50 border border-slate-800/80">
+            <canvas id="divMonthlyChart"></canvas>
+          </div>
+        </div>
+
+        <!-- HYSA vs Dividend Reality Check Footnote -->
+        <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-300">
+          <div class="space-y-1">
+            <div class="font-bold text-emerald-400 flex items-center gap-1.5">
+              <span>📈 Why Choose This Over a HYSA?</span>
+            </div>
+            <p class="leading-relaxed">
+              HYSA yields reset downward whenever the Federal Reserve cuts interest rates, and HYSA interest is taxed at your full ordinary income bracket. Quality dividend payers (<b class="font-mono text-white">KO, SCHD</b>) historically raise payouts over time and pay lower <b class="text-white">Qualified Dividend (15%)</b> tax rates—plus long-term stock appreciation potential.
+            </p>
+          </div>
+          <div class="space-y-1">
+            <div class="font-bold text-cyan-400 flex items-center gap-1.5">
+              <span>🏦 Why Keep Emergency Cash in a HYSA?</span>
+            </div>
+            <p class="leading-relaxed">
+              A HYSA has <b class="text-white">0% price volatility</b> and FDIC insurance—your $125k never drops 20% in a recession. High-yield single stocks (<b class="font-mono text-white">NKE, F, PFE</b>) can suffer share price drawdowns or dividend freezes during downturns. Never put short-term emergency savings into stocks.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
     </div>
 
   </main>
@@ -2625,9 +2850,12 @@
       }
       lucide.createIcons();
 
-      // Refresh Radar chart if active to adapt to theme colors
+      // Refresh Radar & Dividend Monthly chart if active to adapt to theme colors
       if (window.lastEvalData) {
         renderMoatRadar(window.lastEvalData, window.lastAnalystTargets);
+      }
+      if (typeof renderDividendMonthlyChart === 'function' && window.divBasketItems && window.divBasketItems.length > 0) {
+        renderDividendMonthlyChart();
       }
     }
 
@@ -5560,6 +5788,459 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
       }
     }
 
+    // ==========================================================
+    // 6-TICKER DIVIDEND INCOME PORTFOLIO & HYSA COMPARISON LAB
+    // ==========================================================
+    const DIV_BASKET_FALLBACK = [
+      { ticker: "KO", name: "Coca-Cola Co.", role: "Dividend King Core", price: 94.18, annual_div: 2.12, yield_pct: 2.25, schedule_months: [3, 6, 9, 11], schedule_label: "Apr / Jul / Oct / Dec", tax_type: "Qualified (1099-DIV)", k1_warning: false, color: "#ef4444" },
+      { ticker: "SCHD", name: "Schwab U.S. Dividend ETF", role: "100-Stock Quality ETF", price: 34.02, annual_div: 1.057, yield_pct: 3.11, schedule_months: [2, 5, 8, 11], schedule_label: "Mar / Jun / Sep / Dec", tax_type: "Qualified (1099-DIV)", k1_warning: false, color: "#3b82f6" },
+      { ticker: "NKE", name: "Nike, Inc.", role: "Consumer Turnaround", price: 34.16, annual_div: 1.64, yield_pct: 4.80, schedule_months: [0, 3, 6, 9], schedule_label: "Jan / Apr / Jul / Oct", tax_type: "Qualified (1099-DIV)", k1_warning: false, color: "#06b6d4" },
+      { ticker: "F", name: "Ford Motor Co.", role: "Cyclical High Yield", price: 11.67, annual_div: 0.60, yield_pct: 5.14, schedule_months: [2, 5, 8, 11], schedule_label: "Mar / Jun / Sep / Dec", tax_type: "Qualified (1099-DIV)", k1_warning: false, color: "#a855f7" },
+      { ticker: "PFE", name: "Pfizer Inc.", role: "Pharma Income Play", price: 27.82, annual_div: 1.72, yield_pct: 6.18, schedule_months: [2, 5, 8, 11], schedule_label: "Mar / Jun / Sep / Dec", tax_type: "Qualified (1099-DIV)", k1_warning: false, color: "#10b981" },
+      { ticker: "ET", name: "Energy Transfer LP", role: "Midstream MLP Yield", price: 18.72, annual_div: 1.37, yield_pct: 7.32, schedule_months: [1, 4, 7, 10], schedule_label: "Feb / May / Aug / Nov", tax_type: "Schedule K-1 (Partnership)", k1_warning: true, color: "#f59e0b" }
+    ];
+
+    window.divBasketItems = JSON.parse(JSON.stringify(DIV_BASKET_FALLBACK));
+    window.divBasketShares = { KO: 0, SCHD: 0, NKE: 0, F: 0, PFE: 0, ET: 0 };
+    let activeDivPreset = 'equal_money';
+    let hysaApyPct = 4.25;
+    let divMonthlyChartInstance = null;
+
+    function computePresetShares(strategy) {
+      const items = window.divBasketItems || DIV_BASKET_FALLBACK;
+      const targetIncome = 6000;
+      const out = {};
+
+      if (strategy === 'clear') {
+        items.forEach(it => { out[it.ticker] = 0; });
+        return out;
+      }
+
+      if (strategy === 'equal_money') {
+        const avgYield = items.reduce((sum, it) => sum + (it.price > 0 ? it.annual_div / it.price : 0), 0) / items.length;
+        const totalCap = avgYield > 0 ? targetIncome / avgYield : 125000;
+        const capPerTicker = totalCap / items.length;
+        items.forEach(it => {
+          out[it.ticker] = it.price > 0 ? Math.round(capPerTicker / it.price) : 0;
+        });
+        return out;
+      }
+
+      if (strategy === 'equal_income') {
+        const incPerTicker = targetIncome / items.length;
+        items.forEach(it => {
+          out[it.ticker] = it.annual_div > 0 ? Math.round(incPerTicker / it.annual_div) : 0;
+        });
+        return out;
+      }
+
+      // safety_first: 48% SCHD + 34% KO + 4.5% each satellite (~$181k capital targeting $6k/yr)
+      const weights = { SCHD: 0.48, KO: 0.34, NKE: 0.045, F: 0.045, PFE: 0.045, ET: 0.045 };
+      const weightedYield = items.reduce((sum, it) => {
+        const w = weights[it.ticker] || 0;
+        const y = it.price > 0 ? (it.annual_div / it.price) : 0;
+        return sum + (w * y);
+      }, 0);
+      const totalCap = weightedYield > 0 ? targetIncome / weightedYield : 181000;
+      items.forEach(it => {
+        const cap = totalCap * (weights[it.ticker] || 0);
+        out[it.ticker] = it.price > 0 ? Math.round(cap / it.price) : 0;
+      });
+      return out;
+    }
+
+    function updateDivPresetSubtitles() {
+      const items = window.divBasketItems || DIV_BASKET_FALLBACK;
+      const calcCap = (shMap) => items.reduce((sum, it) => sum + (shMap[it.ticker] || 0) * it.price, 0);
+
+      const eqMoneyCap = Math.round(calcCap(computePresetShares('equal_money')) / 1000);
+      const eqIncCap = Math.round(calcCap(computePresetShares('equal_income')) / 1000);
+      const safeCap = Math.round(calcCap(computePresetShares('safety_first')) / 1000);
+
+      const sub1 = document.getElementById('divPresetSub-equal_money');
+      const sub2 = document.getElementById('divPresetSub-equal_income');
+      const sub3 = document.getElementById('divPresetSub-safety_first');
+
+      if (sub1) sub1.innerText = `~$${eqMoneyCap}k · Same $ in all 6`;
+      if (sub2) sub2.innerText = `~$${eqIncCap}k · $1,000/yr each`;
+      if (sub3) sub3.innerText = `~$${safeCap}k · 82% SCHD+KO Core`;
+    }
+
+    function highlightDivPreset(key) {
+      activeDivPreset = key;
+      const styles = {
+        equal_money: "div-preset-btn px-3.5 py-2 rounded-xl text-left border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 transition",
+        equal_income: "div-preset-btn px-3.5 py-2 rounded-xl text-left border border-cyan-500/50 bg-cyan-500/15 text-cyan-300 transition",
+        safety_first: "div-preset-btn px-3.5 py-2 rounded-xl text-left border border-blue-500/50 bg-blue-500/15 text-blue-300 transition",
+        clear: "div-preset-btn px-3 py-2 rounded-xl text-xs font-bold font-mono border border-slate-500 bg-slate-800 text-white transition"
+      };
+      ['equal_money', 'equal_income', 'safety_first', 'clear'].forEach(k => {
+        const btn = document.getElementById('divPreset-' + k);
+        if (!btn) return;
+        if (k === key) {
+          btn.className = styles[k];
+        } else if (k === 'clear') {
+          btn.className = "div-preset-btn px-3 py-2 rounded-xl text-xs font-bold font-mono border border-slate-700 bg-slate-950/80 text-slate-400 hover:text-white transition";
+        } else {
+          btn.className = "div-preset-btn px-3.5 py-2 rounded-xl text-left border border-slate-700 bg-slate-950/80 text-slate-300 hover:border-slate-500 transition";
+        }
+      });
+    }
+
+    function applyDivStrategy(strategy) {
+      window.divBasketShares = computePresetShares(strategy);
+      highlightDivPreset(strategy);
+      try {
+        localStorage.setItem('stockpulse_div_basket_shares', JSON.stringify(window.divBasketShares));
+        localStorage.setItem('stockpulse_div_basket_preset', strategy);
+      } catch (e) {}
+      renderDividendBasketTable();
+      recalculateDividendPortfolio();
+    }
+
+    function updateDivShareInput(ticker, val) {
+      const n = Math.max(0, Math.round(parseFloat(val) || 0));
+      window.divBasketShares[ticker] = n;
+      highlightDivPreset('custom');
+      try {
+        localStorage.setItem('stockpulse_div_basket_shares', JSON.stringify(window.divBasketShares));
+        localStorage.setItem('stockpulse_div_basket_preset', 'custom');
+      } catch (e) {}
+      // Update single row computed values without rebuilding inputs so focus never drops
+      const item = window.divBasketItems.find(x => x.ticker === ticker);
+      if (item) {
+        const posEl = document.getElementById(`divRowPos-${ticker}`);
+        const incEl = document.getElementById(`divRowInc-${ticker}`);
+        if (posEl) posEl.innerText = "$" + Math.round(n * item.price).toLocaleString();
+        if (incEl) incEl.innerText = "$" + Math.round(n * item.annual_div).toLocaleString() + "/yr";
+      }
+      recalculateDividendPortfolio();
+    }
+
+    function stepDivShares(ticker, delta) {
+      const curr = window.divBasketShares[ticker] || 0;
+      const next = Math.max(0, curr + delta);
+      const inputEl = document.getElementById(`divShareInput-${ticker}`);
+      if (inputEl) inputEl.value = next;
+      updateDivShareInput(ticker, next);
+    }
+
+    function onHysaApyChange(val) {
+      const v = parseFloat(val);
+      hysaApyPct = isNaN(v) ? 0 : Math.max(0, Math.min(20, v));
+      recalculateDividendPortfolio();
+    }
+
+    function renderDividendBasketTable() {
+      const tbody = document.getElementById('divBasketTableBody');
+      if (!tbody) return;
+
+      const items = window.divBasketItems || DIV_BASKET_FALLBACK;
+      tbody.innerHTML = items.map(it => {
+        const shares = window.divBasketShares[it.ticker] || 0;
+        const posVal = shares * it.price;
+        const annInc = shares * it.annual_div;
+        const k1Badge = it.k1_warning
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold" title="Issues Schedule K-1 (may delay taxes). Do NOT hold inside IRA/Roth IRA due to UBTI tax rules.">⚠️ Schedule K-1 · NO IRA</span>`
+          : `<span class="text-[10px] text-slate-400 font-sans">${it.tax_type}</span>`;
+
+        return `
+          <tr class="hover:bg-slate-900/60 transition-colors">
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.color}"></span>
+                <button type="button" onclick="loadTicker('${it.ticker}'); window.scrollTo({top:0, behavior:'smooth'});" class="text-sm font-black text-white hover:text-cyan-400 transition underline decoration-slate-700 underline-offset-2" title="Run full StockPulse audit on ${it.ticker}">
+                  ${it.ticker}
+                </button>
+                <span class="text-xs text-slate-300 font-sans font-semibold">${it.name}</span>
+              </div>
+              <div class="flex items-center gap-2 mt-1 flex-wrap">
+                ${k1Badge}
+              </div>
+            </td>
+            <td class="py-3 px-4 text-right font-bold text-slate-200 whitespace-nowrap">$${it.price.toFixed(2)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <div class="font-bold text-emerald-400">${it.yield_pct.toFixed(2)}%</div>
+              <div class="text-[10px] text-slate-400">$${it.annual_div.toFixed(2)}/sh</div>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-300">${it.schedule_label}</span>
+            </td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="stepDivShares('${it.ticker}', -25)" class="w-6 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">-25</button>
+                <input type="number" id="divShareInput-${it.ticker}" value="${shares}" min="0" step="1"
+                  oninput="updateDivShareInput('${it.ticker}', this.value)"
+                  class="w-20 px-2 py-1 text-center text-xs font-bold font-mono rounded-lg bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-emerald-500" />
+                <button type="button" onclick="stepDivShares('${it.ticker}', 25)" class="w-6 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">+25</button>
+              </div>
+            </td>
+            <td id="divRowPos-${it.ticker}" class="py-3 px-4 text-right font-bold text-slate-200 whitespace-nowrap">$${Math.round(posVal).toLocaleString()}</td>
+            <td id="divRowInc-${it.ticker}" class="py-3 px-4 text-right font-black text-emerald-400 whitespace-nowrap">$${Math.round(annInc).toLocaleString()}/yr</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function recalculateDividendPortfolio() {
+      const items = window.divBasketItems || DIV_BASKET_FALLBACK;
+      let totalCapital = 0;
+      let totalAnnualIncome = 0;
+      let totalShares = 0;
+      let qualifiedIncome = 0;
+      let k1Income = 0;
+
+      const monthlyTotals = new Array(12).fill(0);
+
+      items.forEach(it => {
+        const sh = window.divBasketShares[it.ticker] || 0;
+        const pos = sh * it.price;
+        const inc = sh * it.annual_div;
+        totalCapital += pos;
+        totalAnnualIncome += inc;
+        totalShares += sh;
+
+        if (it.k1_warning) k1Income += inc;
+        else qualifiedIncome += inc;
+
+        const qPay = inc / 4.0;
+        (it.schedule_months || []).forEach(mIdx => {
+          if (mIdx >= 0 && mIdx < 12) monthlyTotals[mIdx] += qPay;
+        });
+      });
+
+      const blendedYield = totalCapital > 0 ? (totalAnnualIncome / totalCapital) * 100 : 0;
+      const monthlyAvg = totalAnnualIncome / 12.0;
+      const goalPct = (totalAnnualIncome / 6000.0) * 100;
+
+      // HYSA & Tax math
+      const hysaAnnual = totalCapital * (hysaApyPct / 100.0);
+      const hysaMonthly = hysaAnnual / 12.0;
+      const spreadAnnual = totalAnnualIncome - hysaAnnual;
+
+      const taxSelect = document.getElementById('divTaxBracketSelect');
+      const marginalRate = taxSelect ? parseFloat(taxSelect.value || '0.22') : 0.22;
+      // Qualified dividends typically 15% LTCG (0% if 12% bracket); ET MLP K-1 ~80% ROC deferred
+      const qualRate = marginalRate <= 0.12 ? 0.0 : 0.15;
+      const afterTaxDiv = (qualifiedIncome * (1 - qualRate)) + (k1Income * (1 - (0.20 * marginalRate)));
+      const afterTaxHysa = hysaAnnual * (1 - marginalRate);
+
+      // Populate KPI cards
+      const elCap = document.getElementById('divPortTotalCapital');
+      const elCapNote = document.getElementById('divPortCapitalNote');
+      const elInc = document.getElementById('divPortAnnualIncome');
+      const elMo = document.getElementById('divPortMonthlyAvg');
+      const elYield = document.getElementById('divPortYieldBadge');
+      const elGoal = document.getElementById('divPortTargetProgress');
+
+      if (elCap) elCap.innerText = "$" + Math.round(totalCapital).toLocaleString();
+      if (elCapNote) elCapNote.innerText = `${totalShares.toLocaleString()} total shares across 6 tickers`;
+      if (elInc) elInc.innerText = "$" + Math.round(totalAnnualIncome).toLocaleString() + "/yr";
+      if (elMo) elMo.innerText = `$${Math.round(monthlyAvg).toLocaleString()} / mo average`;
+      if (elYield) elYield.innerText = `${blendedYield.toFixed(2)}% Yield`;
+      if (elGoal) {
+        elGoal.innerText = goalPct >= 100
+          ? `✅ ${Math.round(goalPct)}% of $6,000/yr target reached`
+          : `${Math.round(goalPct)}% of $6,000/yr goal`;
+      }
+
+      const elHysaRate = document.getElementById('divHysaRateBadge');
+      const elHysaAnn = document.getElementById('divHysaAnnualIncome');
+      const elHysaMo = document.getElementById('divHysaMonthlyAvg');
+      const elSpread = document.getElementById('divSpreadBadge');
+
+      if (elHysaRate) elHysaRate.innerText = `${hysaApyPct.toFixed(2)}% APY`;
+      if (elHysaAnn) elHysaAnn.innerText = "$" + Math.round(hysaAnnual).toLocaleString() + "/yr";
+      if (elHysaMo) elHysaMo.innerText = `$${Math.round(hysaMonthly).toLocaleString()} / mo interest`;
+      if (elSpread) {
+        const isAhead = spreadAnnual >= 0;
+        const absDiff = Math.round(Math.abs(spreadAnnual)).toLocaleString();
+        elSpread.innerText = isAhead ? `▲ +$${absDiff}/yr more than HYSA` : `▼ -$${absDiff}/yr vs HYSA pre-tax`;
+        elSpread.className = "text-[10px] pt-1 border-t border-slate-800/60 font-mono font-bold " + (isAhead ? "text-emerald-400" : "text-amber-400");
+      }
+
+      const elAtDiv = document.getElementById('divAfterTaxDiv');
+      const elAtHysa = document.getElementById('divAfterTaxHysa');
+      const elAtEdge = document.getElementById('divAfterTaxEdge');
+      if (elAtDiv) elAtDiv.innerText = "$" + Math.round(afterTaxDiv).toLocaleString() + "/yr";
+      if (elAtHysa) elAtHysa.innerText = "$" + Math.round(afterTaxHysa).toLocaleString() + "/yr";
+      if (elAtEdge) {
+        const atDiff = Math.round(afterTaxDiv - afterTaxHysa);
+        elAtEdge.innerText = atDiff >= 0
+          ? `▲ +$${atDiff.toLocaleString()}/yr after-tax edge over HYSA`
+          : `▼ -$${Math.abs(atDiff).toLocaleString()}/yr vs HYSA after taxes`;
+        elAtEdge.className = "text-[10px] pt-1 border-t border-slate-800/60 font-mono font-bold " + (atDiff >= 0 ? "text-emerald-400" : "text-amber-400");
+      }
+
+      // Calendar summary badges
+      const calEl = document.getElementById('divCalendarSummary');
+      if (calEl) {
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        let minIdx = 0, maxIdx = 0;
+        monthlyTotals.forEach((v, i) => {
+          if (v < monthlyTotals[minIdx]) minIdx = i;
+          if (v > monthlyTotals[maxIdx]) maxIdx = i;
+        });
+        const paidMonths = monthlyTotals.filter(v => v > 0.5).length;
+        calEl.innerHTML = `
+          <span class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800">Low: <b class="text-slate-200">${monthNames[minIdx]} $${Math.round(monthlyTotals[minIdx]).toLocaleString()}</b></span>
+          <span class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800">Peak: <b class="text-emerald-400">${monthNames[maxIdx]} $${Math.round(monthlyTotals[maxIdx]).toLocaleString()}</b></span>
+          <span class="px-2 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-bold">${paidMonths}/12 Mos Paid</span>
+        `;
+      }
+
+      renderDividendMonthlyChart(hysaMonthly);
+    }
+
+    function renderDividendMonthlyChart(hysaMonthlyVal) {
+      const canvas = document.getElementById('divMonthlyChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (divMonthlyChartInstance) {
+        divMonthlyChartInstance.destroy();
+      }
+
+      const items = window.divBasketItems || DIV_BASKET_FALLBACK;
+      const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const isLight = document.documentElement.classList.contains('light');
+      const gridColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.06)';
+      const tickColor = isLight ? '#64748b' : '#94a3b8';
+
+      // Build one stacked dataset per ticker
+      const datasets = items.map(it => {
+        const sh = window.divBasketShares[it.ticker] || 0;
+        const qPay = Math.round(((sh * it.annual_div) / 4.0) * 100) / 100;
+        const dataArr = monthNames.map((_, mIdx) => (it.schedule_months || []).includes(mIdx) ? qPay : 0);
+        return {
+          label: it.ticker,
+          data: dataArr,
+          backgroundColor: it.color,
+          borderRadius: 4,
+          stack: 'dividends'
+        };
+      });
+
+      // Overlay flat HYSA monthly interest line if capital > 0
+      const totalCap = items.reduce((s, it) => s + (window.divBasketShares[it.ticker] || 0) * it.price, 0);
+      const hysaMo = hysaMonthlyVal !== undefined ? hysaMonthlyVal : (totalCap * (hysaApyPct / 100.0)) / 12.0;
+      if (hysaMo > 0) {
+        datasets.push({
+          type: 'line',
+          label: `HYSA (${hysaApyPct.toFixed(2)}% / 12)`,
+          data: new Array(12).fill(Math.round(hysaMo * 100) / 100),
+          borderColor: '#22d3ee',
+          borderWidth: 2,
+          borderDash: [6, 4],
+          pointRadius: 0,
+          fill: false,
+          order: 0
+        });
+      }
+
+      divMonthlyChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: monthNames,
+          datasets: datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: { color: tickColor, boxWidth: 10, padding: 12, font: { family: "'JetBrains Mono', monospace", size: 11 } }
+            },
+            tooltip: {
+              backgroundColor: isLight ? 'rgba(255,255,255,0.96)' : 'rgba(15,23,42,0.96)',
+              titleColor: isLight ? '#0f172a' : '#f8fafc',
+              bodyColor: isLight ? '#334155' : '#cbd5e1',
+              borderColor: isLight ? '#cbd5e1' : '#334155',
+              borderWidth: 1,
+              callbacks: {
+                footer: (tooltipItems) => {
+                  const divSum = tooltipItems
+                    .filter(t => t.dataset.stack === 'dividends')
+                    .reduce((s, t) => s + (t.parsed.y || 0), 0);
+                  return `Total Monthly Dividend Payout: $${divSum.toFixed(2)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { color: tickColor, font: { family: "'JetBrains Mono', monospace", size: 11 } }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              grid: { color: gridColor },
+              ticks: {
+                color: tickColor,
+                font: { family: "'JetBrains Mono', monospace", size: 11 },
+                callback: v => '$' + v.toLocaleString()
+              }
+            }
+          }
+        }
+      });
+    }
+
+    async function initDividendPortfolioLab() {
+      // Restore saved shares or load Equal Money preset immediately using baseline quotes
+      let savedPreset = 'equal_money';
+      let loadedSaved = false;
+      try {
+        const rawShares = localStorage.getItem('stockpulse_div_basket_shares');
+        const rawPreset = localStorage.getItem('stockpulse_div_basket_preset');
+        if (rawShares) {
+          const parsed = JSON.parse(rawShares);
+          if (parsed && typeof parsed === 'object') {
+            window.divBasketShares = parsed;
+            savedPreset = rawPreset || 'custom';
+            loadedSaved = true;
+          }
+        }
+      } catch (e) {}
+
+      if (!loadedSaved) {
+        window.divBasketShares = computePresetShares('equal_money');
+      }
+
+      updateDivPresetSubtitles();
+      highlightDivPreset(savedPreset);
+      renderDividendBasketTable();
+      recalculateDividendPortfolio();
+
+      // Hydrate live prices & dividends from backend
+      try {
+        const resp = await fetch('/api/dividend-basket');
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && Array.isArray(data.tickers) && data.tickers.length === 6) {
+            window.divBasketItems = data.tickers;
+            updateDivPresetSubtitles();
+            // If an active preset is selected (not custom/clear), re-balance to exact live prices
+            if (activeDivPreset && activeDivPreset !== 'custom' && activeDivPreset !== 'clear') {
+              window.divBasketShares = computePresetShares(activeDivPreset);
+            }
+            renderDividendBasketTable();
+            recalculateDividendPortfolio();
+            const badge = document.getElementById('divBasketLiveBadge');
+            if (badge) {
+              badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Live Yahoo Quotes · ${data.updated_at || 'Synced'}</span>`;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Dividend basket live refresh skipped, using cached quotes:', e);
+      }
+    }
+
     // Scrollspy & Sticky Mini-Ticker
     function initScrollspy() {
       const sectionIds = [
@@ -5570,7 +6251,8 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
         'executionCenterCard',
         'dividendCard',
         'earningsCard',
-        'dcaSimulatorCard'
+        'dcaSimulatorCard',
+        'dividendPortfolioCard'
       ];
 
       const stickyMiniBadge = document.getElementById('stickyMiniBadge');
@@ -5638,6 +6320,7 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
       lucide.createIcons();
       renderRecentTickers();
       initScrollspy();
+      initDividendPortfolioLab();
 
       // Support direct deep-linking via ?ticker=...
       const urlParams = new URLSearchParams(window.location.search);

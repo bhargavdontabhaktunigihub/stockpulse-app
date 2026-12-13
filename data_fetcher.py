@@ -2899,3 +2899,160 @@ def get_stock_data(ticker_symbol: str) -> Dict[str, Any]:
     # Store in cache
     _CACHE[symbol] = {"timestamp": now, "data": result}
     return result
+
+
+_DIVIDEND_BASKET_CACHE: Dict[str, Any] = {"timestamp": 0.0, "data": None}
+_DIVIDEND_BASKET_TTL = 300  # 5 minutes
+
+DIVIDEND_BASKET_SPEC = [
+    {
+        "ticker": "KO",
+        "name": "Coca-Cola Co.",
+        "role": "Dividend King Core",
+        "schedule_months": [3, 6, 9, 11],
+        "schedule_label": "Apr / Jul / Oct / Dec",
+        "tax_type": "Qualified (1099-DIV)",
+        "k1_warning": False,
+        "fallback_price": 94.18,
+        "fallback_div": 2.12,
+        "color": "#ef4444"
+    },
+    {
+        "ticker": "SCHD",
+        "name": "Schwab U.S. Dividend ETF",
+        "role": "100-Stock Quality ETF",
+        "schedule_months": [2, 5, 8, 11],
+        "schedule_label": "Mar / Jun / Sep / Dec",
+        "tax_type": "Qualified (1099-DIV)",
+        "k1_warning": False,
+        "fallback_price": 34.02,
+        "fallback_div": 1.06,
+        "color": "#3b82f6"
+    },
+    {
+        "ticker": "NKE",
+        "name": "Nike, Inc.",
+        "role": "Consumer Turnaround",
+        "schedule_months": [0, 3, 6, 9],
+        "schedule_label": "Jan / Apr / Jul / Oct",
+        "tax_type": "Qualified (1099-DIV)",
+        "k1_warning": False,
+        "fallback_price": 34.16,
+        "fallback_div": 1.64,
+        "color": "#06b6d4"
+    },
+    {
+        "ticker": "F",
+        "name": "Ford Motor Co.",
+        "role": "Cyclical High Yield",
+        "schedule_months": [2, 5, 8, 11],
+        "schedule_label": "Mar / Jun / Sep / Dec",
+        "tax_type": "Qualified (1099-DIV)",
+        "k1_warning": False,
+        "fallback_price": 11.67,
+        "fallback_div": 0.60,
+        "color": "#a855f7"
+    },
+    {
+        "ticker": "PFE",
+        "name": "Pfizer Inc.",
+        "role": "Pharma Income Play",
+        "schedule_months": [2, 5, 8, 11],
+        "schedule_label": "Mar / Jun / Sep / Dec",
+        "tax_type": "Qualified (1099-DIV)",
+        "k1_warning": False,
+        "fallback_price": 27.82,
+        "fallback_div": 1.72,
+        "color": "#10b981"
+    },
+    {
+        "ticker": "ET",
+        "name": "Energy Transfer LP",
+        "role": "Midstream MLP Yield",
+        "schedule_months": [1, 4, 7, 10],
+        "schedule_label": "Feb / May / Aug / Nov",
+        "tax_type": "Schedule K-1 (Partnership)",
+        "k1_warning": True,
+        "fallback_price": 18.72,
+        "fallback_div": 1.37,
+        "color": "#f59e0b"
+    }
+]
+
+
+def _fetch_single_basket_ticker(spec: Dict[str, Any]) -> Dict[str, Any]:
+    sym = spec["ticker"]
+    price = spec["fallback_price"]
+    annual_div = spec["fallback_div"]
+    live = False
+
+    try:
+        t = yf.Ticker(sym)
+        info = t.info or {}
+        live_price = info.get("currentPrice") or info.get("regularMarketPrice") or info.get("previousClose")
+        if live_price and float(live_price) > 0:
+            price = round(float(live_price), 2)
+            live = True
+
+        div_rate = info.get("dividendRate")
+        if div_rate and float(div_rate) > 0:
+            annual_div = round(float(div_rate), 4)
+        else:
+            divs = t.dividends
+            if divs is not None and not divs.empty:
+                ttm = float(divs.tail(4).sum())
+                if ttm > 0:
+                    annual_div = round(ttm, 4)
+            elif info.get("dividendYield"):
+                dy = float(info["dividendYield"])
+                if dy > 0.30:
+                    dy /= 100.0
+                if dy > 0:
+                    annual_div = round(price * dy, 4)
+    except Exception as e:
+        print(f"Error fetching dividend basket ticker {sym}: {e}")
+
+    yield_pct = round((annual_div / price) * 100, 2) if price > 0 else 0.0
+    return {
+        "ticker": sym,
+        "name": spec["name"],
+        "role": spec["role"],
+        "price": price,
+        "annual_div": annual_div,
+        "quarterly_div": round(annual_div / 4.0, 4),
+        "yield_pct": yield_pct,
+        "schedule_months": spec["schedule_months"],
+        "schedule_label": spec["schedule_label"],
+        "tax_type": spec["tax_type"],
+        "k1_warning": spec["k1_warning"],
+        "color": spec["color"],
+        "live": live
+    }
+
+
+def get_dividend_basket() -> Dict[str, Any]:
+    """
+    Returns live prices, annual payouts, yields, and payout schedules for the
+    6-ticker dividend income basket (KO, SCHD, NKE, F, PFE, ET).
+    """
+    global _DIVIDEND_BASKET_CACHE
+    now = time.time()
+    if _DIVIDEND_BASKET_CACHE["data"] and (now - _DIVIDEND_BASKET_CACHE["timestamp"] < _DIVIDEND_BASKET_TTL):
+        return _DIVIDEND_BASKET_CACHE["data"]
+
+    order = {s["ticker"]: idx for idx, s in enumerate(DIVIDEND_BASKET_SPEC)}
+    items: List[Dict[str, Any]] = []
+
+    with ThreadPoolExecutor(max_workers=6) as executor:
+        futures = [executor.submit(_fetch_single_basket_ticker, spec) for spec in DIVIDEND_BASKET_SPEC]
+        for fut in as_completed(futures):
+            items.append(fut.result())
+
+    items.sort(key=lambda x: order.get(x["ticker"], 99))
+    result = {
+        "tickers": items,
+        "updated_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
+        "target_annual_income": 6000
+    }
+    _DIVIDEND_BASKET_CACHE = {"timestamp": now, "data": result}
+    return result
