@@ -3023,6 +3023,7 @@ def _fetch_single_basket_ticker(spec: Dict[str, Any]) -> Dict[str, Any]:
         "yield_pct": yield_pct,
         "schedule_months": spec["schedule_months"],
         "schedule_label": spec["schedule_label"],
+        "frequency": "Quarterly",
         "tax_type": spec["tax_type"],
         "k1_warning": spec["k1_warning"],
         "color": spec["color"],
@@ -3055,4 +3056,134 @@ def get_dividend_basket() -> Dict[str, Any]:
         "target_annual_income": 6000
     }
     _DIVIDEND_BASKET_CACHE = {"timestamp": now, "data": result}
+    return result
+
+
+_DIVIDEND_QUOTE_CACHE: Dict[str, Dict[str, Any]] = {}
+_EXTRA_PALETTE = ["#38bdf8", "#ec4899", "#84cc16", "#f97316", "#8b5cf6", "#14b8a6", "#eab308", "#f43f5e"]
+_KNOWN_MLP_TICKERS = {"ET", "EPD", "MPLX", "PAA", "WES", "SUN", "ENLC", "NS", "GEL"}
+
+
+def fetch_dividend_ticker_quote(symbol_raw: str) -> Dict[str, Any]:
+    """
+    Fetches live price, annual dividend per share, yield, payout months schedule,
+    and tax/K-1 classification for ANY user-entered dividend stock or ETF.
+    """
+    raw_clean = symbol_raw.strip().upper()
+    symbol = COMMON_COMPANY_ALIASES.get(raw_clean, raw_clean)
+    now = time.time()
+
+    if symbol in _DIVIDEND_QUOTE_CACHE:
+        entry = _DIVIDEND_QUOTE_CACHE[symbol]
+        if now - entry["timestamp"] < _DIVIDEND_BASKET_TTL:
+            return entry["data"]
+
+    # Reuse exact curated metadata if ticker is part of the core 6-stock basket
+    for spec in DIVIDEND_BASKET_SPEC:
+        if spec["ticker"] == symbol:
+            item = _fetch_single_basket_ticker(spec)
+            _DIVIDEND_QUOTE_CACHE[symbol] = {"timestamp": now, "data": item}
+            return item
+
+    t = yf.Ticker(symbol)
+    info = t.info or {}
+    if not (info.get("currentPrice") or info.get("regularMarketPrice") or info.get("previousClose")):
+        resolved = resolve_company_name_to_ticker(raw_clean)
+        if resolved and resolved != symbol:
+            symbol = resolved
+            t = yf.Ticker(symbol)
+            info = t.info or {}
+
+    live_price = info.get("currentPrice") or info.get("regularMarketPrice") or info.get("previousClose")
+    if not live_price or float(live_price) <= 0:
+        raise ValueError(f"Could not find active trading data for '{raw_clean}'.")
+
+    price = round(float(live_price), 2)
+    short_name = info.get("shortName") or info.get("longName") or symbol
+    qtype = str(info.get("quoteType", "")).upper()
+
+    divs = None
+    try:
+        divs = t.dividends
+    except Exception:
+        divs = None
+
+    schedule_months: List[int] = []
+    schedule_label = "No Cash Dividend"
+    frequency = "None"
+    ttm_div = 0.0
+    month_abbr = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+    if divs is not None and not divs.empty:
+        max_dt = divs.index.max()
+        recent_yr = divs[divs.index >= (max_dt - pd.Timedelta(days=355))]
+        if recent_yr.empty:
+            recent_yr = divs.tail(4)
+
+        raw_months = sorted(list({int(d.month) - 1 for d in recent_yr.index}))
+        cnt = len(recent_yr)
+
+        if cnt >= 10:
+            frequency = "Monthly"
+            schedule_months = list(range(12))
+            schedule_label = "Monthly (All 12 Mos)"
+            ttm_div = float(divs.tail(12).sum())
+        elif cnt >= 3:
+            frequency = "Quarterly"
+            schedule_months = raw_months[:4]
+            schedule_label = " / ".join(month_abbr[m] for m in schedule_months)
+            ttm_div = float(divs.tail(4).sum())
+        elif cnt == 2:
+            frequency = "Semi-Annual"
+            schedule_months = raw_months[:2]
+            schedule_label = " / ".join(month_abbr[m] for m in schedule_months)
+            ttm_div = float(divs.tail(2).sum())
+        elif cnt == 1:
+            frequency = "Annual"
+            schedule_months = raw_months[:1]
+            schedule_label = f"Annual ({month_abbr[schedule_months[0]]})"
+            ttm_div = float(divs.tail(1).sum())
+
+    div_rate = info.get("dividendRate")
+    if div_rate and float(div_rate) > 0:
+        annual_div = round(float(div_rate), 4)
+    elif ttm_div > 0:
+        annual_div = round(ttm_div, 4)
+    elif info.get("dividendYield") and float(info.get("dividendYield")) > 0:
+        dy = float(info["dividendYield"])
+        if dy > 0.30:
+            dy /= 100.0
+        annual_div = round(price * dy, 4)
+        if not schedule_months:
+            schedule_months = [2, 5, 8, 11]
+            schedule_label = "Mar / Jun / Sep / Dec (Est)"
+            frequency = "Quarterly"
+    else:
+        annual_div = 0.0
+        schedule_months = []
+        schedule_label = "No Cash Dividend"
+
+    yield_pct = round((annual_div / price) * 100, 2) if price > 0 else 0.0
+    upper_name = short_name.upper()
+    is_k1 = (symbol in _KNOWN_MLP_TICKERS) or (" L.P." in upper_name) or upper_name.endswith(" LP") or ("PARTNERS LP" in upper_name)
+
+    color = _EXTRA_PALETTE[sum(ord(c) for c in symbol) % len(_EXTRA_PALETTE)]
+
+    result = {
+        "ticker": symbol,
+        "name": short_name,
+        "role": "ETF Income" if qtype == "ETF" else ("MLP Partnership" if is_k1 else "Dividend Stock"),
+        "price": price,
+        "annual_div": annual_div,
+        "quarterly_div": round(annual_div / max(len(schedule_months), 1), 4) if annual_div > 0 else 0.0,
+        "yield_pct": yield_pct,
+        "schedule_months": schedule_months,
+        "schedule_label": schedule_label,
+        "frequency": frequency,
+        "tax_type": "Schedule K-1 (Partnership)" if is_k1 else "Qualified (1099-DIV)",
+        "k1_warning": is_k1,
+        "color": color,
+        "live": True
+    }
+    _DIVIDEND_QUOTE_CACHE[symbol] = {"timestamp": now, "data": result}
     return result

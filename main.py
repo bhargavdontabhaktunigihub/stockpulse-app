@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import os
 import requests
 
-from data_fetcher import get_stock_data, get_fear_and_greed_index, get_head_to_head_battle, get_competitors, get_dividend_basket
+from data_fetcher import get_stock_data, get_fear_and_greed_index, get_head_to_head_battle, get_competitors, get_dividend_basket, fetch_dividend_ticker_quote
 from engine import evaluate_stock
 
 app = FastAPI(title="Stock Pulse Evaluator API", version="1.0.0")
@@ -125,6 +125,21 @@ async def dividend_basket_endpoint():
     Returns live prices, annual dividends, yields, and payout months for KO, SCHD, NKE, F, PFE, ET.
     """
     return get_dividend_basket()
+
+@app.get("/api/dividend-quote/{ticker}")
+async def dividend_quote_endpoint(ticker: str):
+    """
+    Returns live price, annual dividend per share, yield, and payout schedule for any ticker.
+    """
+    clean_ticker = ticker.strip().upper()
+    if not clean_ticker or len(clean_ticker) > 25:
+        raise HTTPException(status_code=400, detail="Invalid ticker symbol format.")
+    try:
+        return fetch_dividend_ticker_quote(clean_ticker)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Unable to fetch dividend quote for '{clean_ticker}': {str(e)}")
 
 @app.get("/api/presets")
 async def get_presets():

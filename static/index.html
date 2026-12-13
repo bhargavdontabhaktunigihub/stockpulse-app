@@ -2507,11 +2507,11 @@
               </div>
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
-                  <h3 class="text-xl font-bold text-white tracking-tight">6-Ticker Dividend Income & HYSA Comparison Lab</h3>
-                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">TARGET: $6,000/YR</span>
+                  <h3 class="text-xl font-bold text-white tracking-tight">Dividend Income Goal & HYSA Comparison Lab</h3>
+                  <span id="divGoalHeaderBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">ANY DIVIDEND STOCK</span>
                 </div>
                 <p class="text-xs text-slate-400 mt-1">
-                  All-12-Month Paycheck Tracker (<b class="text-white font-mono">KO · SCHD · NKE · F · PFE · ET</b>) vs. High-Yield Savings Account (HYSA)
+                  Add any stock you own to see exact monthly payouts—or enter a monthly goal (e.g. <b class="text-white font-mono">$100/mo</b>) to see how many shares you need vs. a HYSA
                 </p>
               </div>
             </div>
@@ -2525,12 +2525,88 @@
           </div>
         </div>
 
-        <!-- Strategy Presets & HYSA Settings Bar -->
+        <!-- 🎯 Monthly Income Goal Calculator + Add Any Dividend Stock Bar -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Left: Target Monthly Goal Planner ("How many shares for $100/mo?") -->
+          <div class="lg:col-span-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-slate-900/90 to-slate-900/70 border border-emerald-500/30 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                <i data-lucide="target" class="w-3.5 h-3.5"></i> Monthly Dividend Goal Calculator
+              </span>
+              <span id="divHysaGoalNeedPill" class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                HYSA needs $28,235 for $100/mo
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative flex items-center">
+                <span class="absolute left-3 text-xs font-mono font-bold text-emerald-400">$</span>
+                <input type="number" id="divTargetMonthlyInput" value="100" min="10" max="100000" step="10"
+                  oninput="onTargetMonthlyChange(this.value)"
+                  class="w-28 pl-6 pr-2 py-2 text-sm font-black font-mono rounded-xl bg-slate-950 border border-emerald-500/40 text-white focus:outline-none focus:border-emerald-400" />
+                <span class="text-xs font-mono text-slate-400 ml-1.5">/mo</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1">
+                <button type="button" onclick="setTargetMonthlyGoal(50)" class="div-goal-btn px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500 transition" data-goal="50">$50</button>
+                <button type="button" onclick="setTargetMonthlyGoal(100)" class="div-goal-btn px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold border border-emerald-500/50 bg-emerald-500/20 text-emerald-300 transition" data-goal="100">$100</button>
+                <button type="button" onclick="setTargetMonthlyGoal(250)" class="div-goal-btn px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500 transition" data-goal="250">$250</button>
+                <button type="button" onclick="setTargetMonthlyGoal(500)" class="div-goal-btn px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500 transition" data-goal="500">$500</button>
+                <button type="button" onclick="setTargetMonthlyGoal(1000)" class="div-goal-btn px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500 transition" data-goal="1000">$1k</button>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+              <p id="divGoalAnswerSummary" class="text-xs text-slate-300 leading-snug">
+                Goal: <b class="text-white">$100/mo ($1,200/yr)</b>. See exact shares needed in the right-hand table column.
+              </p>
+              <button type="button" onclick="autoFillBasketForGoal()" id="divAutoFillGoalBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold font-mono transition shrink-0 shadow-md shadow-emerald-500/20">
+                ⚡ Auto-Fill List for $100/mo
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Add ANY Dividend Stock Bar -->
+          <div class="lg:col-span-6 p-4 sm:p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add Any Dividend Stock to Your Calculator
+              </span>
+              <button type="button" onclick="restoreDefaultBasket()" class="text-[10px] font-mono text-slate-400 hover:text-white underline">
+                Reset 6-Stock Defaults
+              </button>
+            </div>
+
+            <form onsubmit="addDividendStockFromInput(event)" class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+              <input type="text" id="addDivTickerInput" placeholder="Ticker or name (e.g. O, AAPL, JNJ, VOO)..."
+                class="flex-1 min-w-[160px] px-3 py-2 text-xs font-mono font-bold rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+              <div class="flex items-center gap-1.5 shrink-0">
+                <input type="number" id="addDivSharesInput" value="100" min="0" step="1" title="Shares you own"
+                  class="w-20 px-2.5 py-2 text-xs font-mono font-bold text-center rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-cyan-500" />
+                <span class="text-[11px] font-mono text-slate-400">sh</span>
+              </div>
+              <button type="submit" id="addDivStockBtn" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold font-mono transition shrink-0">
+                + Add Stock
+              </button>
+            </form>
+
+            <div class="flex items-center gap-1.5 flex-wrap text-[10px] font-mono">
+              <span class="text-slate-500">Quick Add:</span>
+              <button type="button" onclick="quickAddDividendTicker('O')" class="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-cyan-300 transition">+ O (Monthly)</button>
+              <button type="button" onclick="quickAddDividendTicker('JNJ')" class="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-slate-300 transition">+ JNJ</button>
+              <button type="button" onclick="quickAddDividendTicker('AAPL')" class="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-slate-300 transition">+ AAPL</button>
+              <button type="button" onclick="quickAddDividendTicker('MSFT')" class="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-slate-300 transition">+ MSFT</button>
+              <button type="button" onclick="quickAddDividendTicker('VOO')" class="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-slate-300 transition">+ VOO</button>
+              <span id="addDivStatusMsg" class="text-rose-400 ml-auto"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Strategy Presets ($6,000/yr) & HYSA Settings Bar -->
         <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="space-y-1">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <i data-lucide="sliders" class="w-3.5 h-3.5 text-emerald-400"></i> Auto-Fill $6,000/yr Strategy Presets ($500/mo Avg)
+                <i data-lucide="sliders" class="w-3.5 h-3.5 text-emerald-400"></i> 6-Ticker $6,000/yr Strategy Presets ($500/mo Avg)
               </span>
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 <button type="button" onclick="applyDivStrategy('equal_money')" id="divPreset-equal_money" class="div-preset-btn px-3.5 py-2 rounded-xl text-left border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 transition">
@@ -2546,7 +2622,7 @@
                   <div id="divPresetSub-safety_first" class="text-[10px] opacity-80 font-mono">~$181k · 82% SCHD+KO Core</div>
                 </button>
                 <button type="button" onclick="applyDivStrategy('clear')" id="divPreset-clear" class="div-preset-btn px-3 py-2 rounded-xl text-xs font-bold font-mono border border-slate-700 bg-slate-950/80 text-slate-400 hover:text-white transition">
-                  🔄 Clear (0)
+                  🔄 Clear Shares (0)
                 </button>
               </div>
             </div>
@@ -2582,7 +2658,7 @@
             <span class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Portfolio Capital Used</span>
             <div>
               <span id="divPortTotalCapital" class="text-2xl sm:text-3xl font-black font-mono text-white">$0</span>
-              <span id="divPortCapitalNote" class="text-[11px] text-slate-400 block mt-0.5 font-mono">0 total shares across 6 tickers</span>
+              <span id="divPortCapitalNote" class="text-[11px] text-slate-400 block mt-0.5 font-mono">0 total shares</span>
             </div>
             <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-800/60 font-mono">
               Same cash amount tested inside HYSA
@@ -2592,15 +2668,15 @@
           <!-- KPI 2: Annual & Monthly Dividend Income -->
           <div class="p-4 rounded-2xl bg-slate-900/80 border border-emerald-500/30 flex flex-col justify-between space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] text-emerald-400 font-bold uppercase tracking-wider">Projected Cash Income</span>
+              <span class="text-[11px] text-emerald-400 font-bold uppercase tracking-wider">Your Dividend Earnings</span>
               <span id="divPortYieldBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0.00% Yield</span>
             </div>
             <div>
-              <span id="divPortAnnualIncome" class="text-2xl sm:text-3xl font-black font-mono text-emerald-400">$0</span>
-              <span id="divPortMonthlyAvg" class="text-xs font-bold font-mono text-slate-300 block mt-0.5">$0 / mo average</span>
+              <span id="divPortMonthlyAvg" class="text-2xl sm:text-3xl font-black font-mono text-emerald-400">$0/mo</span>
+              <span id="divPortAnnualIncome" class="text-xs font-bold font-mono text-slate-300 block mt-0.5">$0 / year total</span>
             </div>
             <div id="divPortTargetProgress" class="text-[10px] text-slate-400 pt-1 border-t border-slate-800/60 font-mono">
-              0% of $6,000/yr goal
+              0% of $100/mo goal
             </div>
           </div>
 
@@ -2611,8 +2687,8 @@
               <span id="divHysaRateBadge" class="text-[10px] font-mono font-bold text-cyan-300">4.25% APY</span>
             </div>
             <div>
-              <span id="divHysaAnnualIncome" class="text-2xl sm:text-3xl font-black font-mono text-cyan-300">$0</span>
-              <span id="divHysaMonthlyAvg" class="text-xs font-bold font-mono text-slate-300 block mt-0.5">$0 / mo interest</span>
+              <span id="divHysaMonthlyAvg" class="text-2xl sm:text-3xl font-black font-mono text-cyan-300">$0/mo</span>
+              <span id="divHysaAnnualIncome" class="text-xs font-bold font-mono text-slate-300 block mt-0.5">$0 / year interest</span>
             </div>
             <div id="divSpreadBadge" class="text-[10px] pt-1 border-t border-slate-800/60 font-mono font-bold text-emerald-400">
               Dividend vs HYSA: $0/yr
@@ -2638,18 +2714,18 @@
           </div>
         </div>
 
-        <!-- 6-Ticker Interactive Holdings Table -->
+        <!-- Interactive Holdings & Reverse Goal Table -->
         <div class="overflow-x-auto rounded-2xl border border-slate-800">
           <table class="w-full text-left text-xs font-mono">
             <thead class="bg-slate-950/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
               <tr>
                 <th class="py-3 px-4">Ticker & Tax Profile</th>
-                <th class="py-3 px-4 text-right">Live Price</th>
-                <th class="py-3 px-4 text-right">Div / Yield</th>
-                <th class="py-3 px-4">Quarterly Payout Schedule</th>
-                <th class="py-3 px-4 text-center">Shares Owned</th>
-                <th class="py-3 px-4 text-right">Position Value</th>
-                <th class="py-3 px-4 text-right">Annual Payout</th>
+                <th class="py-3 px-4 text-right">Price / Div</th>
+                <th class="py-3 px-4">Payout Schedule</th>
+                <th class="py-3 px-4 text-center">Shares You Own (N)</th>
+                <th class="py-3 px-4 text-right">You Will Earn</th>
+                <th class="py-3 px-4 text-right" id="divNeedGoalColHeader">Need for $100/mo</th>
+                <th class="py-3 px-2 text-center"></th>
               </tr>
             </thead>
             <tbody id="divBasketTableBody" class="divide-y divide-slate-800/70 bg-slate-950/40">
@@ -5803,8 +5879,178 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
     window.divBasketItems = JSON.parse(JSON.stringify(DIV_BASKET_FALLBACK));
     window.divBasketShares = { KO: 0, SCHD: 0, NKE: 0, F: 0, PFE: 0, ET: 0 };
     let activeDivPreset = 'equal_money';
+    let divTargetMonthlyGoal = 100;
     let hysaApyPct = 4.25;
     let divMonthlyChartInstance = null;
+
+    function saveDivBasketState() {
+      try {
+        localStorage.setItem('stockpulse_div_basket_items', JSON.stringify(window.divBasketItems));
+        localStorage.setItem('stockpulse_div_basket_shares', JSON.stringify(window.divBasketShares));
+        localStorage.setItem('stockpulse_div_basket_preset', activeDivPreset);
+        localStorage.setItem('stockpulse_div_target_monthly', String(divTargetMonthlyGoal));
+      } catch (e) {}
+    }
+
+    function setTargetMonthlyGoal(amount) {
+      divTargetMonthlyGoal = Math.max(1, parseFloat(amount) || 100);
+      const inp = document.getElementById('divTargetMonthlyInput');
+      if (inp) inp.value = divTargetMonthlyGoal;
+      document.querySelectorAll('.div-goal-btn').forEach(btn => {
+        const g = parseFloat(btn.getAttribute('data-goal'));
+        if (g === divTargetMonthlyGoal) {
+          btn.className = "div-goal-btn px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold border border-emerald-500/50 bg-emerald-500/20 text-emerald-300 transition";
+        } else {
+          btn.className = "div-goal-btn px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500 transition";
+        }
+      });
+      saveDivBasketState();
+      renderDividendBasketTable();
+      recalculateDividendPortfolio();
+    }
+
+    function onTargetMonthlyChange(val) {
+      const v = Math.max(1, parseFloat(val) || 100);
+      divTargetMonthlyGoal = v;
+      document.querySelectorAll('.div-goal-btn').forEach(btn => {
+        const g = parseFloat(btn.getAttribute('data-goal'));
+        if (g === v) {
+          btn.className = "div-goal-btn px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold border border-emerald-500/50 bg-emerald-500/20 text-emerald-300 transition";
+        } else {
+          btn.className = "div-goal-btn px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500 transition";
+        }
+      });
+      saveDivBasketState();
+      renderDividendBasketTable();
+      recalculateDividendPortfolio();
+    }
+
+    function autoFillBasketForGoal() {
+      const items = window.divBasketItems || [];
+      const paying = items.filter(it => it.annual_div > 0);
+      if (paying.length === 0) {
+        showToast('Add at least 1 dividend-paying stock first!');
+        return;
+      }
+      const targetAnnual = divTargetMonthlyGoal * 12.0;
+      const perStockAnnual = targetAnnual / paying.length;
+      const nextShares = {};
+      items.forEach(it => {
+        nextShares[it.ticker] = it.annual_div > 0 ? Math.ceil(perStockAnnual / it.annual_div) : 0;
+      });
+      window.divBasketShares = nextShares;
+      highlightDivPreset('custom');
+      saveDivBasketState();
+      renderDividendBasketTable();
+      recalculateDividendPortfolio();
+      showToast(`Filled shares across ${paying.length} stock(s) to earn $${divTargetMonthlyGoal}/mo!`);
+    }
+
+    function setSingleTickerForGoal(ticker) {
+      const items = window.divBasketItems || [];
+      const target = items.find(it => it.ticker === ticker);
+      if (!target || target.annual_div <= 0) return;
+      const needed = Math.ceil((divTargetMonthlyGoal * 12.0) / target.annual_div);
+      window.divBasketShares[ticker] = needed;
+      highlightDivPreset('custom');
+      saveDivBasketState();
+      renderDividendBasketTable();
+      recalculateDividendPortfolio();
+      showToast(`Set ${ticker} to ${needed.toLocaleString()} shares for $${divTargetMonthlyGoal}/mo!`);
+    }
+
+    async function addDividendTicker(symbolQuery, initialShares = 100) {
+      const statusEl = document.getElementById('addDivStatusMsg');
+      const btn = document.getElementById('addDivStockBtn');
+      const clean = (symbolQuery || '').trim().toUpperCase();
+      if (!clean) return;
+
+      if (statusEl) statusEl.innerText = '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = 'Adding...';
+      }
+
+      try {
+        const resp = await fetch(`/api/dividend-quote/${encodeURIComponent(clean)}`);
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(data.detail || `Could not find ticker '${clean}'`);
+        }
+
+        const existingIdx = window.divBasketItems.findIndex(x => x.ticker === data.ticker);
+        const sharesNum = Math.max(0, Math.round(parseFloat(initialShares) || 0));
+
+        if (existingIdx >= 0) {
+          window.divBasketItems[existingIdx] = data;
+          window.divBasketShares[data.ticker] = (window.divBasketShares[data.ticker] || 0) + sharesNum;
+        } else {
+          window.divBasketItems.unshift(data);
+          window.divBasketShares[data.ticker] = sharesNum;
+        }
+
+        highlightDivPreset('custom');
+        saveDivBasketState();
+        renderDividendBasketTable();
+        recalculateDividendPortfolio();
+
+        if (data.annual_div <= 0 && statusEl) {
+          statusEl.innerText = `Added ${data.ticker} ($0 cash dividend currently paid)`;
+        } else {
+          showToast(`Added ${data.ticker} (${sharesNum} shares · $${(data.annual_div / 12).toFixed(2)}/mo per sh)`);
+        }
+
+        const inp = document.getElementById('addDivTickerInput');
+        if (inp) inp.value = '';
+      } catch (err) {
+        if (statusEl) statusEl.innerText = err.message || 'Lookup failed';
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = '+ Add Stock';
+        }
+      }
+    }
+
+    function addDividendStockFromInput(e) {
+      if (e) e.preventDefault();
+      const inp = document.getElementById('addDivTickerInput');
+      const shInp = document.getElementById('addDivSharesInput');
+      const sym = inp ? inp.value : '';
+      const sh = shInp ? parseInt(shInp.value || '100', 10) : 100;
+      addDividendTicker(sym, sh);
+    }
+
+    function quickAddDividendTicker(sym) {
+      const shInp = document.getElementById('addDivSharesInput');
+      const sh = shInp ? parseInt(shInp.value || '100', 10) : 100;
+      addDividendTicker(sym, sh);
+    }
+
+    function removeDividendTicker(ticker) {
+      window.divBasketItems = window.divBasketItems.filter(it => it.ticker !== ticker);
+      delete window.divBasketShares[ticker];
+      highlightDivPreset('custom');
+      saveDivBasketState();
+      renderDividendBasketTable();
+      recalculateDividendPortfolio();
+    }
+
+    async function restoreDefaultBasket() {
+      window.divBasketItems = JSON.parse(JSON.stringify(DIV_BASKET_FALLBACK));
+      try {
+        const resp = await fetch('/api/dividend-basket');
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && Array.isArray(data.tickers) && data.tickers.length === 6) {
+            window.divBasketItems = data.tickers;
+          }
+        }
+      } catch (e) {}
+      updateDivPresetSubtitles();
+      applyDivStrategy('equal_money');
+      showToast('Restored 6-stock monthly dividend defaults');
+    }
 
     function computePresetShares(strategy) {
       const items = window.divBasketItems || DIV_BASKET_FALLBACK;
@@ -5817,17 +6063,21 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
       }
 
       if (strategy === 'equal_money') {
-        const avgYield = items.reduce((sum, it) => sum + (it.price > 0 ? it.annual_div / it.price : 0), 0) / items.length;
+        const paying = items.filter(it => it.price > 0 && it.annual_div > 0);
+        const avgYield = paying.length > 0
+          ? paying.reduce((sum, it) => sum + (it.annual_div / it.price), 0) / paying.length
+          : 0.048;
         const totalCap = avgYield > 0 ? targetIncome / avgYield : 125000;
-        const capPerTicker = totalCap / items.length;
+        const capPerTicker = totalCap / Math.max(paying.length, 1);
         items.forEach(it => {
-          out[it.ticker] = it.price > 0 ? Math.round(capPerTicker / it.price) : 0;
+          out[it.ticker] = (it.price > 0 && it.annual_div > 0) ? Math.round(capPerTicker / it.price) : 0;
         });
         return out;
       }
 
       if (strategy === 'equal_income') {
-        const incPerTicker = targetIncome / items.length;
+        const paying = items.filter(it => it.annual_div > 0);
+        const incPerTicker = targetIncome / Math.max(paying.length, 1);
         items.forEach(it => {
           out[it.ticker] = it.annual_div > 0 ? Math.round(incPerTicker / it.annual_div) : 0;
         });
@@ -5861,7 +6111,7 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
       const sub2 = document.getElementById('divPresetSub-equal_income');
       const sub3 = document.getElementById('divPresetSub-safety_first');
 
-      if (sub1) sub1.innerText = `~$${eqMoneyCap}k · Same $ in all 6`;
+      if (sub1) sub1.innerText = `~$${eqMoneyCap}k · Same $ in each`;
       if (sub2) sub2.innerText = `~$${eqIncCap}k · $1,000/yr each`;
       if (sub3) sub3.innerText = `~$${safeCap}k · 82% SCHD+KO Core`;
     }
@@ -5888,12 +6138,15 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
     }
 
     function applyDivStrategy(strategy) {
+      if (strategy !== 'clear') {
+        const hasCore = ['KO', 'SCHD', 'NKE', 'F', 'PFE', 'ET'].every(s => window.divBasketItems.some(it => it.ticker === s));
+        if (!hasCore && strategy === 'safety_first') {
+          window.divBasketItems = JSON.parse(JSON.stringify(DIV_BASKET_FALLBACK));
+        }
+      }
       window.divBasketShares = computePresetShares(strategy);
       highlightDivPreset(strategy);
-      try {
-        localStorage.setItem('stockpulse_div_basket_shares', JSON.stringify(window.divBasketShares));
-        localStorage.setItem('stockpulse_div_basket_preset', strategy);
-      } catch (e) {}
+      saveDivBasketState();
       renderDividendBasketTable();
       recalculateDividendPortfolio();
     }
@@ -5902,17 +6155,25 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
       const n = Math.max(0, Math.round(parseFloat(val) || 0));
       window.divBasketShares[ticker] = n;
       highlightDivPreset('custom');
-      try {
-        localStorage.setItem('stockpulse_div_basket_shares', JSON.stringify(window.divBasketShares));
-        localStorage.setItem('stockpulse_div_basket_preset', 'custom');
-      } catch (e) {}
+      saveDivBasketState();
+
       // Update single row computed values without rebuilding inputs so focus never drops
       const item = window.divBasketItems.find(x => x.ticker === ticker);
       if (item) {
-        const posEl = document.getElementById(`divRowPos-${ticker}`);
-        const incEl = document.getElementById(`divRowInc-${ticker}`);
-        if (posEl) posEl.innerText = "$" + Math.round(n * item.price).toLocaleString();
-        if (incEl) incEl.innerText = "$" + Math.round(n * item.annual_div).toLocaleString() + "/yr";
+        const earnEl = document.getElementById(`divRowEarn-${ticker}`);
+        const needEl = document.getElementById(`divRowNeed-${ticker}`);
+        const posVal = n * item.price;
+        const annInc = n * item.annual_div;
+        const moInc = annInc / 12.0;
+        if (earnEl) {
+          earnEl.innerHTML = `
+            <div class="font-black text-emerald-400">$${Math.round(moInc).toLocaleString()}/mo</div>
+            <div class="text-[10px] text-slate-300">$${Math.round(annInc).toLocaleString()}/yr · $${Math.round(posVal).toLocaleString()}</div>
+          `;
+        }
+        if (needEl) {
+          needEl.innerHTML = buildGoalCellHtml(item, n);
+        }
       }
       recalculateDividendPortfolio();
     }
@@ -5931,15 +6192,53 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
       recalculateDividendPortfolio();
     }
 
+    function buildGoalCellHtml(it, currentShares) {
+      if (!it.annual_div || it.annual_div <= 0) {
+        return `<span class="text-[10px] text-slate-500 font-sans">Pays $0 dividend</span>`;
+      }
+      const targetAnnual = divTargetMonthlyGoal * 12.0;
+      const neededShares = Math.ceil(targetAnnual / it.annual_div);
+      const neededCost = neededShares * it.price;
+      const gap = neededShares - currentShares;
+
+      let statusLine = '';
+      if (gap <= 0) {
+        statusLine = `<span class="text-[10px] text-emerald-400 font-bold">✅ Goal Met by this stock</span>`;
+      } else {
+        const moreCost = Math.round(gap * it.price).toLocaleString();
+        statusLine = `<span class="text-[10px] text-amber-300">Need +${gap.toLocaleString()} more ($${moreCost})</span>`;
+      }
+
+      return `
+        <div class="flex items-center justify-end gap-1.5">
+          <div>
+            <div class="font-bold text-white">${neededShares.toLocaleString()} sh <span class="text-slate-400 font-normal">($${Math.round(neededCost).toLocaleString()})</span></div>
+            ${statusLine}
+          </div>
+          <button type="button" onclick="setSingleTickerForGoal('${it.ticker}')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-emerald-500/20 text-emerald-300 border border-slate-700 hover:border-emerald-500/40 text-[10px] font-bold transition" title="Set ${it.ticker} shares to earn $${divTargetMonthlyGoal}/mo">
+            Set
+          </button>
+        </div>
+      `;
+    }
+
     function renderDividendBasketTable() {
       const tbody = document.getElementById('divBasketTableBody');
+      const colHead = document.getElementById('divNeedGoalColHeader');
+      if (colHead) colHead.innerText = `Need for $${Math.round(divTargetMonthlyGoal).toLocaleString()}/mo`;
       if (!tbody) return;
 
-      const items = window.divBasketItems || DIV_BASKET_FALLBACK;
+      const items = window.divBasketItems || [];
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 font-sans">Your list is empty. Add any dividend stock above (e.g. <b>O</b>, <b>KO</b>, <b>SCHD</b>) or click <b>Reset 6-Stock Defaults</b>.</td></tr>`;
+        return;
+      }
+
       tbody.innerHTML = items.map(it => {
         const shares = window.divBasketShares[it.ticker] || 0;
         const posVal = shares * it.price;
         const annInc = shares * it.annual_div;
+        const moInc = annInc / 12.0;
         const k1Badge = it.k1_warning
           ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold" title="Issues Schedule K-1 (may delay taxes). Do NOT hold inside IRA/Roth IRA due to UBTI tax rules.">⚠️ Schedule K-1 · NO IRA</span>`
           : `<span class="text-[10px] text-slate-400 font-sans">${it.tax_type}</span>`;
@@ -5958,32 +6257,41 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
                 ${k1Badge}
               </div>
             </td>
-            <td class="py-3 px-4 text-right font-bold text-slate-200 whitespace-nowrap">$${it.price.toFixed(2)}</td>
             <td class="py-3 px-4 text-right whitespace-nowrap">
-              <div class="font-bold text-emerald-400">${it.yield_pct.toFixed(2)}%</div>
-              <div class="text-[10px] text-slate-400">$${it.annual_div.toFixed(2)}/sh</div>
+              <div class="font-bold text-slate-200">$${it.price.toFixed(2)}</div>
+              <div class="text-[10px] text-emerald-400 font-bold">$${it.annual_div.toFixed(2)}/yr · ${it.yield_pct.toFixed(2)}%</div>
             </td>
             <td class="py-3 px-4 whitespace-nowrap">
               <span class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-300">${it.schedule_label}</span>
             </td>
             <td class="py-3 px-4 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1">
-                <button type="button" onclick="stepDivShares('${it.ticker}', -25)" class="w-6 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">-25</button>
+                <button type="button" onclick="stepDivShares('${it.ticker}', -10)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">-10</button>
                 <input type="number" id="divShareInput-${it.ticker}" value="${shares}" min="0" step="1"
                   oninput="updateDivShareInput('${it.ticker}', this.value)"
                   class="w-20 px-2 py-1 text-center text-xs font-bold font-mono rounded-lg bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-emerald-500" />
-                <button type="button" onclick="stepDivShares('${it.ticker}', 25)" class="w-6 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">+25</button>
+                <button type="button" onclick="stepDivShares('${it.ticker}', 10)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">+10</button>
               </div>
             </td>
-            <td id="divRowPos-${it.ticker}" class="py-3 px-4 text-right font-bold text-slate-200 whitespace-nowrap">$${Math.round(posVal).toLocaleString()}</td>
-            <td id="divRowInc-${it.ticker}" class="py-3 px-4 text-right font-black text-emerald-400 whitespace-nowrap">$${Math.round(annInc).toLocaleString()}/yr</td>
+            <td id="divRowEarn-${it.ticker}" class="py-3 px-4 text-right whitespace-nowrap">
+              <div class="font-black text-emerald-400">$${Math.round(moInc).toLocaleString()}/mo</div>
+              <div class="text-[10px] text-slate-300">$${Math.round(annInc).toLocaleString()}/yr · $${Math.round(posVal).toLocaleString()}</div>
+            </td>
+            <td id="divRowNeed-${it.ticker}" class="py-3 px-4 text-right whitespace-nowrap">
+              ${buildGoalCellHtml(it, shares)}
+            </td>
+            <td class="py-3 px-2 text-center">
+              <button type="button" onclick="removeDividendTicker('${it.ticker}')" class="w-6 h-6 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition flex items-center justify-center" title="Remove ${it.ticker}">
+                ✕
+              </button>
+            </td>
           </tr>
         `;
       }).join('');
     }
 
     function recalculateDividendPortfolio() {
-      const items = window.divBasketItems || DIV_BASKET_FALLBACK;
+      const items = window.divBasketItems || [];
       let totalCapital = 0;
       let totalAnnualIncome = 0;
       let totalShares = 0;
@@ -6003,15 +6311,40 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
         if (it.k1_warning) k1Income += inc;
         else qualifiedIncome += inc;
 
-        const qPay = inc / 4.0;
-        (it.schedule_months || []).forEach(mIdx => {
-          if (mIdx >= 0 && mIdx < 12) monthlyTotals[mIdx] += qPay;
+        const months = it.schedule_months || [];
+        const payPerEvent = months.length > 0 ? (inc / months.length) : 0;
+        months.forEach(mIdx => {
+          if (mIdx >= 0 && mIdx < 12) monthlyTotals[mIdx] += payPerEvent;
         });
       });
 
       const blendedYield = totalCapital > 0 ? (totalAnnualIncome / totalCapital) * 100 : 0;
       const monthlyAvg = totalAnnualIncome / 12.0;
-      const goalPct = (totalAnnualIncome / 6000.0) * 100;
+      const goalPct = divTargetMonthlyGoal > 0 ? (monthlyAvg / divTargetMonthlyGoal) * 100 : 0;
+
+      // Update Monthly Goal Summary & Auto-Fill Button
+      const targetAnnualGoal = divTargetMonthlyGoal * 12.0;
+      const hysaGoalCap = hysaApyPct > 0 ? Math.round(targetAnnualGoal / (hysaApyPct / 100.0)) : 0;
+      const elHysaPill = document.getElementById('divHysaGoalNeedPill');
+      const elGoalSum = document.getElementById('divGoalAnswerSummary');
+      const elAutoBtn = document.getElementById('divAutoFillGoalBtn');
+
+      if (elHysaPill) {
+        elHysaPill.innerText = hysaGoalCap > 0
+          ? `HYSA needs $${hysaGoalCap.toLocaleString()} for $${Math.round(divTargetMonthlyGoal).toLocaleString()}/mo`
+          : `Set HYSA APY > 0%`;
+      }
+      if (elAutoBtn) {
+        elAutoBtn.innerText = `⚡ Auto-Fill List for $${Math.round(divTargetMonthlyGoal).toLocaleString()}/mo`;
+      }
+      if (elGoalSum) {
+        if (monthlyAvg >= divTargetMonthlyGoal) {
+          elGoalSum.innerHTML = `<span class="text-emerald-400 font-bold">✅ Goal Reached!</span> Your current shares earn <b class="text-white">$${Math.round(monthlyAvg).toLocaleString()}/mo</b> (above your <b class="text-emerald-300">$${Math.round(divTargetMonthlyGoal).toLocaleString()}/mo</b> target).`;
+        } else {
+          const shortfall = Math.max(0, Math.round(divTargetMonthlyGoal - monthlyAvg));
+          elGoalSum.innerHTML = `Your shares earn <b class="text-white">$${Math.round(monthlyAvg).toLocaleString()}/mo</b> — need <b class="text-amber-300">+$${shortfall.toLocaleString()}/mo</b> more to hit <b class="text-white">$${Math.round(divTargetMonthlyGoal).toLocaleString()}/mo</b>. See exact shares needed below.`;
+        }
+      }
 
       // HYSA & Tax math
       const hysaAnnual = totalCapital * (hysaApyPct / 100.0);
@@ -6020,7 +6353,6 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
 
       const taxSelect = document.getElementById('divTaxBracketSelect');
       const marginalRate = taxSelect ? parseFloat(taxSelect.value || '0.22') : 0.22;
-      // Qualified dividends typically 15% LTCG (0% if 12% bracket); ET MLP K-1 ~80% ROC deferred
       const qualRate = marginalRate <= 0.12 ? 0.0 : 0.15;
       const afterTaxDiv = (qualifiedIncome * (1 - qualRate)) + (k1Income * (1 - (0.20 * marginalRate)));
       const afterTaxHysa = hysaAnnual * (1 - marginalRate);
@@ -6034,14 +6366,14 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
       const elGoal = document.getElementById('divPortTargetProgress');
 
       if (elCap) elCap.innerText = "$" + Math.round(totalCapital).toLocaleString();
-      if (elCapNote) elCapNote.innerText = `${totalShares.toLocaleString()} total shares across 6 tickers`;
-      if (elInc) elInc.innerText = "$" + Math.round(totalAnnualIncome).toLocaleString() + "/yr";
-      if (elMo) elMo.innerText = `$${Math.round(monthlyAvg).toLocaleString()} / mo average`;
+      if (elCapNote) elCapNote.innerText = `${totalShares.toLocaleString()} total shares across ${items.length} ticker${items.length === 1 ? '' : 's'}`;
+      if (elMo) elMo.innerText = `$${Math.round(monthlyAvg).toLocaleString()}/mo`;
+      if (elInc) elInc.innerText = `$${Math.round(totalAnnualIncome).toLocaleString()} / year total`;
       if (elYield) elYield.innerText = `${blendedYield.toFixed(2)}% Yield`;
       if (elGoal) {
         elGoal.innerText = goalPct >= 100
-          ? `✅ ${Math.round(goalPct)}% of $6,000/yr target reached`
-          : `${Math.round(goalPct)}% of $6,000/yr goal`;
+          ? `✅ ${Math.round(goalPct)}% of $${Math.round(divTargetMonthlyGoal).toLocaleString()}/mo goal`
+          : `${Math.round(goalPct)}% of $${Math.round(divTargetMonthlyGoal).toLocaleString()}/mo goal`;
       }
 
       const elHysaRate = document.getElementById('divHysaRateBadge');
@@ -6050,8 +6382,8 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
       const elSpread = document.getElementById('divSpreadBadge');
 
       if (elHysaRate) elHysaRate.innerText = `${hysaApyPct.toFixed(2)}% APY`;
-      if (elHysaAnn) elHysaAnn.innerText = "$" + Math.round(hysaAnnual).toLocaleString() + "/yr";
-      if (elHysaMo) elHysaMo.innerText = `$${Math.round(hysaMonthly).toLocaleString()} / mo interest`;
+      if (elHysaMo) elHysaMo.innerText = `$${Math.round(hysaMonthly).toLocaleString()}/mo`;
+      if (elHysaAnn) elHysaAnn.innerText = `$${Math.round(hysaAnnual).toLocaleString()} / year interest`;
       if (elSpread) {
         const isAhead = spreadAnnual >= 0;
         const absDiff = Math.round(Math.abs(spreadAnnual)).toLocaleString();
@@ -6100,17 +6432,18 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
         divMonthlyChartInstance.destroy();
       }
 
-      const items = window.divBasketItems || DIV_BASKET_FALLBACK;
+      const items = window.divBasketItems || [];
       const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       const isLight = document.documentElement.classList.contains('light');
       const gridColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.06)';
       const tickColor = isLight ? '#64748b' : '#94a3b8';
 
-      // Build one stacked dataset per ticker
+      // Build one stacked dataset per ticker, divided accurately by number of annual payout events
       const datasets = items.map(it => {
         const sh = window.divBasketShares[it.ticker] || 0;
-        const qPay = Math.round(((sh * it.annual_div) / 4.0) * 100) / 100;
-        const dataArr = monthNames.map((_, mIdx) => (it.schedule_months || []).includes(mIdx) ? qPay : 0);
+        const months = it.schedule_months || [];
+        const payPerEvent = months.length > 0 ? Math.round(((sh * it.annual_div) / months.length) * 100) / 100 : 0;
+        const dataArr = monthNames.map((_, mIdx) => months.includes(mIdx) ? payPerEvent : 0);
         return {
           label: it.ticker,
           data: dataArr,
@@ -6191,16 +6524,27 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
     }
 
     async function initDividendPortfolioLab() {
-      // Restore saved shares or load Equal Money preset immediately using baseline quotes
       let savedPreset = 'equal_money';
       let loadedSaved = false;
       try {
+        const rawItems = localStorage.getItem('stockpulse_div_basket_items');
         const rawShares = localStorage.getItem('stockpulse_div_basket_shares');
         const rawPreset = localStorage.getItem('stockpulse_div_basket_preset');
+        const rawGoal = localStorage.getItem('stockpulse_div_target_monthly');
+        if (rawGoal) {
+          const g = parseFloat(rawGoal);
+          if (!isNaN(g) && g >= 1) divTargetMonthlyGoal = g;
+        }
+        if (rawItems) {
+          const parsedItems = JSON.parse(rawItems);
+          if (Array.isArray(parsedItems) && parsedItems.length > 0) {
+            window.divBasketItems = parsedItems;
+          }
+        }
         if (rawShares) {
-          const parsed = JSON.parse(rawShares);
-          if (parsed && typeof parsed === 'object') {
-            window.divBasketShares = parsed;
+          const parsedShares = JSON.parse(rawShares);
+          if (parsedShares && typeof parsedShares === 'object') {
+            window.divBasketShares = parsedShares;
             savedPreset = rawPreset || 'custom';
             loadedSaved = true;
           }
@@ -6211,20 +6555,24 @@ Generated via StockPulse: https://stockpulse-app-gamma.vercel.app`;
         window.divBasketShares = computePresetShares('equal_money');
       }
 
+      const goalInp = document.getElementById('divTargetMonthlyInput');
+      if (goalInp) goalInp.value = divTargetMonthlyGoal;
+      setTargetMonthlyGoal(divTargetMonthlyGoal);
       updateDivPresetSubtitles();
       highlightDivPreset(savedPreset);
       renderDividendBasketTable();
       recalculateDividendPortfolio();
 
-      // Hydrate live prices & dividends from backend
+      // Hydrate live prices & dividends for default 6-ticker basket (and preserve custom user additions)
       try {
         const resp = await fetch('/api/dividend-basket');
         if (resp.ok) {
           const data = await resp.json();
           if (data && Array.isArray(data.tickers) && data.tickers.length === 6) {
-            window.divBasketItems = data.tickers;
+            const liveMap = {};
+            data.tickers.forEach(t => { liveMap[t.ticker] = t; });
+            window.divBasketItems = window.divBasketItems.map(it => liveMap[it.ticker] || it);
             updateDivPresetSubtitles();
-            // If an active preset is selected (not custom/clear), re-balance to exact live prices
             if (activeDivPreset && activeDivPreset !== 'custom' && activeDivPreset !== 'clear') {
               window.divBasketShares = computePresetShares(activeDivPreset);
             }
