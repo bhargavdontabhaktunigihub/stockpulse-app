@@ -2915,7 +2915,7 @@ DIVIDEND_BASKET_SPEC = [
         "k1_warning": False,
         "fallback_price": 94.18,
         "fallback_div": 2.12,
-        "color": "#ef4444"
+        "color": "#3b82f6"
     },
     {
         "ticker": "SCHD",
@@ -2927,7 +2927,7 @@ DIVIDEND_BASKET_SPEC = [
         "k1_warning": False,
         "fallback_price": 34.02,
         "fallback_div": 1.06,
-        "color": "#3b82f6"
+        "color": "#10b981"
     },
     {
         "ticker": "NKE",
@@ -2939,7 +2939,7 @@ DIVIDEND_BASKET_SPEC = [
         "k1_warning": False,
         "fallback_price": 34.16,
         "fallback_div": 1.64,
-        "color": "#06b6d4"
+        "color": "#0ea5e9"
     },
     {
         "ticker": "F",
@@ -2951,7 +2951,7 @@ DIVIDEND_BASKET_SPEC = [
         "k1_warning": False,
         "fallback_price": 11.67,
         "fallback_div": 0.60,
-        "color": "#a855f7"
+        "color": "#6366f1"
     },
     {
         "ticker": "PFE",
@@ -2963,7 +2963,7 @@ DIVIDEND_BASKET_SPEC = [
         "k1_warning": False,
         "fallback_price": 27.82,
         "fallback_div": 1.72,
-        "color": "#10b981"
+        "color": "#14b8a6"
     },
     {
         "ticker": "ET",
