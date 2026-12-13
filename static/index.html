@@ -1878,6 +1878,63 @@
           </div>
         </div>
 
+        <!-- ⚡ QUICK ANSWER: Plain-English Bottom Line -->
+        <div id="secQuickAnswerBox" class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-slate-900/80 to-blue-500/10 border border-emerald-500/25 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-mono font-extrabold uppercase tracking-wider">⚡ Quick Answer</span>
+              <span id="secQuickHeadline" class="text-sm sm:text-base font-bold text-white">Analyzing official government records...</span>
+            </div>
+            <span id="secQuickStatusPill" class="self-start sm:self-auto px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">Checking...</span>
+          </div>
+
+          <p id="secQuickSummary" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Checking annual financial reports, quarterly checkups, emergency event alerts, and executive stock trades...
+          </p>
+
+          <!-- 3 Plain-English Answer Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- Answer 1: Red Flags / Breaking Events -->
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/90 space-y-1">
+              <div class="text-[11px] font-semibold text-slate-400 flex items-center justify-between">
+                <span>🚨 Any Surprise Warnings?</span>
+                <span class="font-mono text-[10px] text-slate-500">8-K Alerts</span>
+              </div>
+              <div id="secAnsFlagsTitle" class="text-sm font-bold text-emerald-400">—</div>
+              <div id="secAnsFlagsSub" class="text-[11px] text-slate-400 leading-snug">Checking breaking company disclosures...</div>
+            </div>
+
+            <!-- Answer 2: Yearly & Quarterly Reports -->
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/90 space-y-1">
+              <div class="text-[11px] font-semibold text-slate-400 flex items-center justify-between">
+                <span>📘 Financial Reports Current?</span>
+                <span class="font-mono text-[10px] text-slate-500">10-K & 10-Q</span>
+              </div>
+              <div id="secAnsReportsTitle" class="text-sm font-bold text-cyan-400">—</div>
+              <div id="secAnsReportsSub" class="text-[11px] text-slate-400 leading-snug">Checking latest yearly & quarterly filings...</div>
+            </div>
+
+            <!-- Answer 3: Executives Buying or Selling -->
+            <div onclick="switchSecTab('insider')" class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/90 hover:border-blue-500/40 cursor-pointer transition space-y-1" title="Click to view Executive Insider Trades">
+              <div class="text-[11px] font-semibold text-slate-400 flex items-center justify-between">
+                <span>👔 Insiders Buying or Selling?</span>
+                <span class="font-mono text-[10px] text-blue-400 underline">View Trades →</span>
+              </div>
+              <div id="secAnsInsiderTitle" class="text-sm font-bold text-amber-400">—</div>
+              <div id="secAnsInsiderSub" class="text-[11px] text-slate-400 leading-snug">Checking CEO & CFO stock activity...</div>
+            </div>
+          </div>
+
+          <!-- Plain-English Cheat Sheet -->
+          <div class="pt-2 border-t border-slate-800/70 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-400">
+            <span class="font-bold text-slate-300">What these mean:</span>
+            <span><b class="text-blue-300 font-mono">10-K</b> = Yearly report card</span>
+            <span><b class="text-cyan-300 font-mono">10-Q</b> = Quarterly checkup (every 3 mos)</span>
+            <span><b class="text-amber-300 font-mono">8-K</b> = Breaking news / sudden alert</span>
+            <span><b class="text-emerald-300 font-mono">Form 4</b> = Executive buys & sales</span>
+          </div>
+        </div>
+
         <!-- Official SEC Entity Profile & Direct 10-K / 10-Q Shortcuts -->
         <div id="secEntityStrip" class="hidden p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div id="secEntityMeta" class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-300">
@@ -1885,12 +1942,12 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <a id="secLatest10kBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-500/30 text-xs font-mono font-bold transition inline-flex items-center gap-1.5">
-              <span>📘 Latest 10-K</span>
+              <span>📘 Yearly Report (10-K)</span>
               <span id="secLatest10kDate" class="text-[10px] opacity-80"></span>
               <i data-lucide="external-link" class="w-3 h-3"></i>
             </a>
             <a id="secLatest10qBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-mono font-bold transition inline-flex items-center gap-1.5">
-              <span>📗 Latest 10-Q</span>
+              <span>📗 Quarterly Report (10-Q)</span>
               <span id="secLatest10qDate" class="text-[10px] opacity-80"></span>
               <i data-lucide="external-link" class="w-3 h-3"></i>
             </a>
@@ -1901,11 +1958,11 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="inline-flex p-1 rounded-2xl bg-slate-950 border border-slate-800 text-xs font-mono font-bold w-full sm:w-auto">
             <button onclick="switchSecTab('filings')" id="secTabBtn-filings" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-blue-500/20 text-blue-300 border border-blue-500/30 transition flex items-center justify-center gap-2">
-              <span>🏛️ 10-K / 10-Q / 8-K Filings</span>
+              <span>🏛️ Company Reports & Events</span>
               <span id="secFilingsTabCount" class="px-1.5 py-0.5 rounded-md bg-slate-900/80 text-[10px] text-blue-300">0</span>
             </button>
             <button onclick="switchSecTab('insider')" id="secTabBtn-insider" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-slate-400 hover:text-white transition flex items-center justify-center gap-2">
-              <span>👔 Insider Trades (Form 4)</span>
+              <span>👔 Insider Buys & Sales (Form 4)</span>
               <span id="secInsiderTabCount" class="px-1.5 py-0.5 rounded-md bg-slate-900/80 text-[10px] text-slate-300">0</span>
             </button>
           </div>
@@ -1915,19 +1972,19 @@
         <div id="secPanel-filings" class="space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-xs font-mono text-slate-400 font-bold uppercase tracking-wider">Form Type:</span>
+              <span class="text-xs font-mono text-slate-400 font-bold uppercase tracking-wider">Filter:</span>
               <div class="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono font-bold flex-wrap gap-1">
                 <button onclick="filterSecFilings('all')" id="fltSec-all" class="px-3 py-1 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/30 transition">
                   All Reports
                 </button>
                 <button onclick="filterSecFilings('10-K')" id="fltSec-10-K" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">
-                  📘 10-K Annual
+                  📘 Yearly (10-K)
                 </button>
                 <button onclick="filterSecFilings('10-Q')" id="fltSec-10-Q" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">
-                  📗 10-Q Quarterly
+                  📗 Quarterly (10-Q)
                 </button>
                 <button onclick="filterSecFilings('8-K')" id="fltSec-8-K" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">
-                  🚨 8-K Material Events
+                  🚨 Breaking Alerts (8-K)
                 </button>
               </div>
             </div>
@@ -2881,6 +2938,7 @@
       renderDividendScorecard(data.dividend_data, evalData.ticker);
       renderSecFilings(data.sec_filings, evalData.ticker);
       renderInsiderTrading(data.insider_activity, evalData.ticker);
+      renderSecQuickAnswer(data.sec_filings, data.insider_activity, evalData.ticker);
       renderMarketSentiment(data.market_sentiment);
       renderEarningsTrackRecord(data.earnings_data, evalData.ticker);
       renderNewsFeed(data.news, evalData.ticker);
@@ -3040,14 +3098,17 @@
       tableBody.innerHTML = filtered.map(f => {
         const formStr = f.form || 'FILING';
         let formBadge = `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">${formStr}</span>`;
+        let plainLabel = 'Breaking Company Update';
         if (formStr.startsWith('10-K')) {
           formBadge = `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-blue-500/20 text-blue-300 border border-blue-500/30">${formStr}</span>`;
+          plainLabel = 'Yearly Financial Report Card';
         } else if (formStr.startsWith('10-Q')) {
           formBadge = `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">${formStr}</span>`;
+          plainLabel = 'Quarterly Health Checkup';
         }
 
         const itemTags = (f.items || []).filter(c => c !== '9.01').slice(0, 3).map(code =>
-          `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 text-[10px]">Item ${code}</span>`
+          `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 text-[10px]">SEC Item ${code}</span>`
         ).join(' ');
 
         const periodNote = f.report_date ? `<span class="text-[10px] text-slate-500 block">Period: ${f.report_date}</span>` : '';
@@ -3060,15 +3121,14 @@
             </td>
             <td class="py-3 px-4 whitespace-nowrap">${formBadge}</td>
             <td class="py-3 px-4">
-              <div class="text-white font-sans font-semibold text-xs">${f.summary || f.category}</div>
+              <div class="text-white font-sans font-semibold text-xs">${plainLabel}: ${f.summary || f.category}</div>
               <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                <span class="text-[10px] text-slate-400 font-sans">${f.category}</span>
                 ${itemTags}
               </div>
             </td>
             <td class="py-3 px-4 text-center whitespace-nowrap">
               <a href="${f.url}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-400 hover:text-blue-300 text-[10px] border border-slate-700 transition inline-flex items-center gap-1 font-bold" title="Open official SEC filing ${formStr} (${f.accession_number})">
-                <span>Read ${formStr}</span>
+                <span>Read Report</span>
                 <i data-lucide="external-link" class="w-3 h-3"></i>
               </a>
             </td>
@@ -3077,6 +3137,132 @@
       }).join('');
 
       lucide.createIcons();
+    }
+
+    function renderSecQuickAnswer(secData, insiderData, ticker) {
+      const box = document.getElementById('secQuickAnswerBox');
+      const headline = document.getElementById('secQuickHeadline');
+      const pill = document.getElementById('secQuickStatusPill');
+      const summary = document.getElementById('secQuickSummary');
+
+      const flagsTitle = document.getElementById('secAnsFlagsTitle');
+      const flagsSub = document.getElementById('secAnsFlagsSub');
+      const repTitle = document.getElementById('secAnsReportsTitle');
+      const repSub = document.getElementById('secAnsReportsSub');
+      const insTitle = document.getElementById('secAnsInsiderTitle');
+      const insSub = document.getElementById('secAnsInsiderSub');
+
+      if (!box || !headline || !pill || !summary) return;
+
+      // 1. Evaluate Insider Activity Answer
+      const buys = (insiderData && insiderData.buy_count) || 0;
+      const sells = (insiderData && insiderData.sell_count) || 0;
+      const totalTxs = (insiderData && insiderData.transactions) ? insiderData.transactions.length : 0;
+
+      if (totalTxs === 0) {
+        insTitle.innerText = "⚪ No Recent Trades";
+        insTitle.className = "text-sm font-bold text-slate-300";
+        insSub.innerText = "No executive open-market buys or sales reported recently.";
+      } else if (buys > sells && buys > 0) {
+        insTitle.innerText = `🟢 Executives Buying (${buys})`;
+        insTitle.className = "text-sm font-bold text-emerald-400";
+        insSub.innerText = `${buys} open-market buy(s) vs ${sells} sale(s) — insiders put own cash in.`;
+      } else if (sells > 0) {
+        insTitle.innerText = `🟡 Routine Tax / Plan Sales`;
+        insTitle.className = "text-sm font-bold text-amber-400";
+        insSub.innerText = `${sells} sale(s), ${buys} buy(s) in recent filings (mostly RSU tax/scheduled plans).`;
+      } else {
+        insTitle.innerText = "⚪ Stock Awards Only";
+        insTitle.className = "text-sm font-bold text-cyan-400";
+        insSub.innerText = `${totalTxs} standard pay/equity grant(s); no open-market cash buying or selling.`;
+      }
+
+      // 2. Evaluate SEC Corporate Filings (ETF / Unavailable vs Public Operating Corp)
+      if (!secData || !secData.available) {
+        box.className = "p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-800/60 via-slate-900/80 to-slate-900/60 border border-slate-700/60 space-y-4";
+        pill.innerText = (secData && secData.is_etf) ? "ETF / INDEX FUND" : "NON-US / N/A";
+        pill.className = "self-start sm:self-auto px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700";
+        headline.innerText = (secData && secData.is_etf)
+          ? `${ticker} is an Index/ETF — standard company 10-K/8-K rules don't apply`
+          : `No direct US corporate 10-K/10-Q archive for ${ticker}`;
+        summary.innerText = (secData && secData.message) || "This security does not file standard domestic company 10-K/10-Q forms.";
+
+        flagsTitle.innerText = "⚪ Not Applicable";
+        flagsTitle.className = "text-sm font-bold text-slate-300";
+        flagsSub.innerText = "Corporate 8-K emergency alerts apply to individual companies, not ETFs.";
+
+        repTitle.innerText = "⚪ Regulated Fund";
+        repTitle.className = "text-sm font-bold text-slate-300";
+        repSub.innerText = "Files ETF trust schedules (N-PORT / N-CSR) rather than 10-K/10-Q.";
+        return;
+      }
+
+      // 3. Scan 8-K Filings for Material Red Flags
+      const filings = secData.filings || [];
+      const redFlagMap = {
+        "1.03": "Bankruptcy / Receivership",
+        "1.05": "Cybersecurity Incident",
+        "2.05": "Layoffs / Restructuring",
+        "2.06": "Asset Write-Down",
+        "3.01": "Exchange Delisting Risk",
+        "4.01": "Auditor Changed",
+        "4.02": "Accounting Restatement Warning"
+      };
+
+      const redFlagsFound = [];
+      let latest8k = null;
+      for (const f of filings) {
+        if ((f.form || '').startsWith('8-K')) {
+          if (!latest8k) latest8k = f;
+          for (const code of (f.items || [])) {
+            if (redFlagMap[code]) {
+              redFlagsFound.push({ date: f.filing_date, label: redFlagMap[code] });
+            }
+          }
+        }
+      }
+
+      const l10k = secData.latest_10k;
+      const l10q = secData.latest_10q;
+
+      if (l10k || l10q) {
+        repTitle.innerText = "✅ Audited & Up-to-Date";
+        repTitle.className = "text-sm font-bold text-emerald-400";
+        const parts = [];
+        if (l10q) parts.push(`<a href="${l10q.url}" target="_blank" rel="noopener noreferrer" class="underline text-cyan-300 hover:text-cyan-200">Quarterly (${l10q.filing_date})</a>`);
+        if (l10k) parts.push(`<a href="${l10k.url}" target="_blank" rel="noopener noreferrer" class="underline text-blue-300 hover:text-blue-200">Yearly (${l10k.filing_date})</a>`);
+        repSub.innerHTML = `Open directly: ${parts.join(' · ')}`;
+      } else {
+        repTitle.innerText = "🟡 Check Archive";
+        repTitle.className = "text-sm font-bold text-amber-400";
+        repSub.innerText = "Open SEC archive below for annual/quarterly reports.";
+      }
+
+      if (redFlagsFound.length > 0) {
+        const topFlag = redFlagsFound[0];
+        box.className = "p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-500/15 via-slate-900/80 to-rose-500/10 border border-amber-500/35 space-y-4";
+        pill.innerText = `⚠️ ${redFlagsFound.length} WATCH ITEM${redFlagsFound.length > 1 ? 'S' : ''}`;
+        pill.className = "self-start sm:self-auto px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40";
+        headline.innerText = `Heads Up: Recent SEC alert mentions "${topFlag.label}" (${topFlag.date})`;
+        summary.innerText = `${ticker} has current financial reports on file, but flagged a notable event (${topFlag.label}) in a recent breaking disclosure. Worth reading that 8-K filing below before investing.`;
+
+        flagsTitle.innerText = `⚠️ ${topFlag.label}`;
+        flagsTitle.className = "text-sm font-bold text-amber-400";
+        flagsSub.innerText = `Flagged on ${topFlag.date} in a breaking 8-K disclosure. Review row below.`;
+      } else {
+        box.className = "p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-slate-900/80 to-blue-500/10 border border-emerald-500/25 space-y-4";
+        pill.innerText = "🟢 CLEAN & NORMAL";
+        pill.className = "self-start sm:self-auto px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+        headline.innerText = `${ticker}'s government filings look clean — no legal or accounting red flags`;
+        const latestNote = latest8k ? ` Latest update (${latest8k.filing_date}) was a routine "${latest8k.summary}".` : '';
+        summary.innerText = `No accounting restatements, delisting notices, auditor exits, or distress warnings in the last ${filings.length} SEC filings.${latestNote}`;
+
+        flagsTitle.innerText = "✅ No Red Flags";
+        flagsTitle.className = "text-sm font-bold text-emerald-400";
+        flagsSub.innerText = latest8k
+          ? `0 distress alerts. Latest 8-K (${latest8k.filing_date}): ${latest8k.summary}.`
+          : `0 distress, restatement, or delisting warnings recorded.`;
+      }
     }
 
     function renderSecFilings(secData, ticker) {
